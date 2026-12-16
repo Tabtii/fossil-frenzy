@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react';
+import { FieldMark } from '@/ui/components/FieldMark';
 import { Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -47,9 +48,8 @@ export const IntentBadge = memo(function IntentBadge({
       <View style={styles.segments}>
         {display.segments.map((segment) => (
           <View key={segment.kind} style={styles.segment}>
-            <Text style={[styles.icon, { color: segment.selfHit ? selfHitColor : intentColors[segment.kind] }]} maxFontSizeMultiplier={fontScale.badge}>
-              {segment.icon}
-            </Text>
+            <FieldMark name={segment.kind === 'attack' ? 'fight' : segment.kind}
+              ink={segment.selfHit ? selfHitColor : segment.kind === 'attack' ? undefined : intentColors[segment.kind]} size={20} />
             {segment.value ? (
               <Text
                 style={[styles.value, { color: segment.selfHit ? selfHitColor : intentColors[segment.kind] }]}

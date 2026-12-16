@@ -73,7 +73,7 @@ export function RestScreen() {
       footer={
         <View style={styles.options}>
           <RestOption
-            icon="😴"
+            icon="rest"
             title="Ausruhen"
             description={healText}
             onPress={onHeal}
@@ -81,7 +81,7 @@ export function RestScreen() {
             testID="rest-heal"
           />
           <RestOption
-            icon="⚒️"
+            icon="deck"
             title="Verbessern"
             description={upgradeText}
             onPress={openUpgrade}
@@ -104,7 +104,7 @@ export function RestScreen() {
       <Surface level="raised" style={styles.hp}>
         <View style={styles.hpHeader}>
           <AppText variant="label" style={styles.flex}>
-            ❤️ Lebenspunkte
+            ♥ Lebenspunkte
           </AppText>
           {heal > 0 ? <Pill label={`+${heal} LP möglich`} tone="success" size="sm" /> : null}
         </View>

@@ -187,8 +187,7 @@ describe('home screen', () => {
   it('starts a first expedition without a dialog', () => {
     const r = render(<HomeScreen />);
     const shown = textOf(r.root);
-    expect(shown).toContain('Fossil');
-    expect(shown).toContain('Frenzy');
+    expect(r.root.findByProps({ accessibilityLabel: 'Fossil Frenzy' })).toBeTruthy();
     expect(shown).toContain('Deine erste Expedition wartet!');
     expect(shown).not.toContain('Weiterspielen');
     expect(shown).toContain(`${Object.keys(CONTENT.fossils).length} Steckbriefe · 0 Funde`);

@@ -51,7 +51,7 @@ export function RewardScreen() {
           accessibilityLabel={`Plus ${maxHpGain} maximale Lebenspunkte. Deine Max-LP steigen auf ${run.maxHp}.`}
           testID="reward-max-hp"
         >
-          <Pill label={`+${maxHpGain} Max-LP`} icon="❤️" tone="success" solid />
+          <Pill label={`+${maxHpGain} Max-LP`} icon="♥" tone="success" solid />
           <AppText variant="body" tone="secondary" style={styles.bannerText}>
             Deine Max-LP steigen auf {run.maxHp}.
           </AppText>
@@ -62,7 +62,7 @@ export function RewardScreen() {
 
   return (
     <CardChoiceView
-      icon={isBoss ? '👑' : '🏆'}
+      icon={isBoss ? 'boss' : 'fight'}
       title={isBoss ? 'Sieg über den Boss!' : 'Sieg!'}
       subtitle={subtitle}
       intro={intro}

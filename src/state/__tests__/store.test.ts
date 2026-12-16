@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { CONTENT } from '@/data';
 import { canPlay } from '@/engine/combat';
-import { availableNodes, createRun, currentNode, deckFossils, enterNode as engineEnterNode } from '@/engine/run';
+import { availableNodes, createRun, currentNode, deckFossils, enterNode as engineEnterNode, startNextAct } from '@/engine/run';
 import type { RunState } from '@/engine/types';
 import { runFossilFinds } from '@/features/shell/model';
 import { initialMeta } from '../meta';
@@ -228,6 +228,44 @@ describe('hydration', () => {
     expect((await readStorage())?.version).toBe(STORAGE_VERSION);
     expect(JSON.parse((await AsyncStorage.getItem(`${STORAGE_KEY}/corrupt`))!).state.run).toEqual(broken);
     expect(useSaveStatus.getState().recovery).toBe('run');
+  });
+
+  it.each([1, STORAGE_VERSION])('restores a Jurassic save with Triassic history (format %i)', async (version) => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const trias = createRun(CONTENT, SEED);
+    const visited: string[] = [];
+    let node = availableNodes(trias)[0]!;
+    while (node.type !== 'boss') {
+      visited.push(node.id);
+      node = trias.map.find((candidate) => candidate.id === node.next[0])!;
+    }
+    visited.push(node.id);
+    const completed: RunState = {
+      ...trias, visited, currentNodeId: node.id, screen: { type: 'actComplete', act: 0 },
+    };
+    const jura = startNextAct(CONTENT, completed);
+    const mapRun = version === 1 ? jura : { ...jura, newFossils: deckFossils(CONTENT, jura) };
+    const fight = engineEnterNode(CONTENT, mapRun, availableNodes(mapRun)[0]!.id);
+    const meta = { ...initialMeta(), runsStarted: 1 };
+
+    for (const run of [mapRun, fight]) {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { run, meta }, version }));
+      await useGameStore.persist.rehydrate();
+      const screen = run.screen;
+      const expected = screen.type === 'combat'
+        ? { ...run, screen: { ...screen, combat: { ...screen.combat, events: [] } } }
+        : run;
+      expect(store().run).toEqual(expected);
+      expect(store().meta).toEqual(meta);
+      expect(useSaveStatus.getState().recovery).toBeNull();
+      expect(await AsyncStorage.getItem(`${STORAGE_KEY}/corrupt`)).toBeNull();
+      expect((await readStorage())?.version).toBe(STORAGE_VERSION);
+    }
+
+    expect(sanitizeRun({ ...mapRun, visited: [...visited, 'a0f0n99'] })).toBeNull();
+    expect(sanitizeRun({ ...mapRun, visited: [...visited, 'a2f0n0'] })).toBeNull();
+    expect(sanitizeRun({ ...mapRun, currentNodeId: node.id })).toBeNull();
+    expect(sanitizeRun({ ...mapRun, screen: { type: 'rest', nodeId: node.id } })).toBeNull();
   });
 
   it('upgrades a valid version-1 expedition without losing its run or progress', async () => {

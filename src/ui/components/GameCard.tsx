@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { type GestureResponderEvent, Pressable, type StyleProp, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
+import { resolveCard } from '@/engine/describe';
 import type { CardDef, CardType, Rarity } from '@/engine/types';
 
 import { cardAccessibilityLabel, type DamagePreview, getCardView, planDamagePreview, previewTrend } from '../format';
@@ -19,6 +20,22 @@ import {
 import { EraBadge } from './EraBadge';
 import { FossilArtwork } from './FossilArtwork';
 
+// A compact cue in the uncovered part of the fan. Selection restores all rules.
+function handSummary(def: CardDef, upgraded: boolean, preview: DamagePreview, fallback: string) {
+  const { effects, exhaust } = resolveCard(def, upgraded);
+  const first = effects[0];
+  const more = effects.length > 1 || exhaust ? ' +' : '';
+  if (first?.type === 'damage' && preview.mode === 'inline') {
+    const hits = preview.hits > 1 ? '×' + preview.hits : '';
+    return preview.value + hits + ' Schaden' + more;
+  }
+  if (first?.type === 'block') return first.amount + (first.scaling ? '+ Block' : ' Block') + more;
+  if (first?.type === 'heal') return '+' + first.amount + ' LP' + more;
+  if (first?.type === 'draw') return 'Ziehe ' + first.amount + more;
+  if (first?.type === 'energy') return '+' + first.amount + ' Energie' + more;
+  return fallback + more;
+}
+
 export type GameCardSize = 'hand' | 'full' | 'mini';
 
 /** Default widths per size (hand cards usually get `useLayout().cardWidth`). */
@@ -30,6 +47,8 @@ export interface GameCardProps {
   size?: GameCardSize;
   /** Card width in dp; height follows the 5:7 card aspect. */
   width?: number;
+  /** Covered portion when fanned out, in dp. */
+  fanOverlap?: number;
   /** Engine preview (per-hit damage right now). Replaces the printed number or shows a badge. */
   previewDamage?: number | null;
   /** Overrides the printed cost. */
@@ -223,6 +242,7 @@ function buildMetrics(size: GameCardSize, width: number) {
       },
       name: {
         color: colors.text,
+        fontFamily: 'Journal',
         fontSize: nameSize,
         lineHeight: Math.round(nameSize * 1.25),
         fontWeight: '800',
@@ -338,6 +358,7 @@ export const GameCard = memo(function GameCard({
   upgraded = false,
   size = 'hand',
   width,
+  fanOverlap = 0,
   previewDamage,
   costOverride,
   disabled = false,
@@ -365,6 +386,8 @@ export const GameCard = memo(function GameCard({
     [def, upgraded, previewDamage, unaffordable, cost],
   );
 
+  const fanned = size === 'hand' && fanOverlap > 0;
+  const inset = fanned ? Math.min(fanOverlap, cardWidth * 0.53) : 0;
   const interactive = onPress !== undefined || onLongPress !== undefined;
 
   const content = (
@@ -400,9 +423,9 @@ export const GameCard = memo(function GameCard({
         <View style={[s.eraDot, { backgroundColor: eraColors[def.era].main }]} />
       )}
 
-      <View style={s.nameRow}>
+      <View style={[s.nameRow, fanned && { paddingRight: inset }]}>
         <Text
-          style={[s.name, upgraded && styles.nameUpgraded]}
+          style={[s.name, fanned && { fontSize: Math.max(9, Math.min(cardWidth * 0.12, (cardWidth - inset - 8) * 1.77 / view.name.length)) }, upgraded && styles.nameUpgraded]}
           numberOfLines={spec.nameLines}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
@@ -415,7 +438,12 @@ export const GameCard = memo(function GameCard({
 
       {spec.textLines > 0 ? (
         <View style={s.textBox}>
-          <RulesText text={view.text} preview={preview} metrics={metrics} />
+          {fanned ? (
+            <Text numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={1}
+              style={[s.text, styles.summary, { marginRight: inset, fontSize: cardWidth * 0.12, lineHeight: cardWidth * 0.15 }]}>
+              {handSummary(def, upgraded, preview, view.typeLabel)}
+            </Text>
+          ) : <RulesText text={view.text} preview={preview} metrics={metrics} />}
         </View>
       ) : null}
 
@@ -492,5 +520,6 @@ const styles = StyleSheet.create({
   gemUnaffordable: { backgroundColor: colors.dangerFill, borderColor: colors.danger },
   gemTextUnaffordable: { color: colors.onDangerFill },
   nameUpgraded: { color: colors.success },
+  summary: { fontWeight: '800', textAlign: 'center' },
   previewInline: { fontWeight: '900' },
 });

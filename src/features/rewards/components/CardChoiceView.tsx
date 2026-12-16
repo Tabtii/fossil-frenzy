@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { FieldMark } from '@/ui/components/FieldMark';
+import { StyleSheet, View } from 'react-native';
 
 import { CONTENT } from '@/data';
 import type { CardDef, CardInstance } from '@/engine/types';
@@ -13,8 +14,8 @@ import { choiceDefs } from '../rewardModel';
 import { CardChoiceCarousel } from './CardChoiceCarousel';
 
 export interface CardChoiceViewProps {
-  /** Big emoji above the title. */
-  icon: string;
+  /** Brass emblem above the title. */
+  icon: 'boss' | 'fight' | 'dig';
   title: string;
   subtitle: string;
   /** Extra content between title and cards (fossil finds, banners …). */
@@ -113,7 +114,7 @@ export function CardChoiceView({
             <Button
               label="Karte nehmen"
               accessibilityLabel={selectedName ? `${selectedName} nehmen` : 'Karte nehmen'}
-              icon="🃏"
+              icon={<FieldMark name="deck" ink={colors.onAccent} />}
               size="lg"
               fullWidth
               disabled={selected === null}
@@ -136,9 +137,7 @@ export function CardChoiceView({
       }
     >
       <View style={styles.hero}>
-        <Text style={styles.icon} allowFontScaling={false} accessible={false}>
-          {icon}
-        </Text>
+        <FieldMark name={icon} size={36} />
         <AppText variant="title" align="center" accessibilityRole="header" color={titleColor}>
           {title}
         </AppText>
@@ -151,7 +150,7 @@ export function CardChoiceView({
 
       <Button
         label={`Deck ansehen · ${deck.length} Karten`}
-        icon="🃏"
+        icon={<FieldMark name="deck" />}
         variant="secondary"
         onPress={openDeck}
         accessibilityHint="Zeigt deine Karten, Energiekurve und Kartengruppen, ohne die Auswahl zu ändern."

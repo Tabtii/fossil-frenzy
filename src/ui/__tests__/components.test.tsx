@@ -101,6 +101,14 @@ describe('design system components', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps auxiliary effects accessible in the compact hand', () => {
+    const fan = render(<GameCard def={card} size="hand" width={94} fanOverlap={22} previewDamage={12} />);
+    expect(texts(fan.root)).toContain('12 Schaden +');
+    expect(labels(fan.root).some((label) => label.includes('Verwundbar'))).toBe(true);
+    const lifted = render(<GameCard def={card} size="hand" width={94} selected previewDamage={12} />);
+    expect(texts(lifted.root)).toContain('Verwundbar');
+  });
+
   it('renders full and mini cards', () => {
     const full = render(<GameCard def={card} upgraded size="full" />);
     expect(texts(full.root)).toContain('Tanystropheus+');

@@ -1,6 +1,8 @@
 import { memo, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import type { Terrain } from '@/engine/terrain';
+import { regions } from '@/features/terrain';
 import { CONTENT } from '@/data';
 import { describeEnemy, describeMove, STATUS_INFO } from '@/engine/describe';
 import type { EnemyDef, EnemyState, IntentView } from '@/engine/types';
@@ -23,6 +25,8 @@ import { BATTLE_TEXT } from '../strings';
 import { FossilFacts } from './FossilFacts';
 
 export interface EnemyInfoSheetProps {
+  region?: Terrain;
+  pending?: boolean;
   visible: boolean;
   onClose: () => void;
   enemy: EnemyState;
@@ -47,6 +51,8 @@ function Section({ title, children, accessibilityLabel }: { title: string; child
 
 /** Enemy details: stats, next move, statuses, move list and fossil facts. */
 export const EnemyInfoSheet = memo(function EnemyInfoSheet({
+  region,
+  pending,
   visible,
   onClose,
   enemy,
@@ -101,6 +107,12 @@ export const EnemyInfoSheet = memo(function EnemyInfoSheet({
             </Section>
           ) : null}
 
+          {region ? (
+            <Section title={regions[region].name}>
+              {pending ? <AppText tone="accent">Ab dem Zug, den der Boss mit höchstens halben LP beginnt.</AppText> : null}
+              <AppText>{regions[region].rule}</AppText>
+            </Section>
+          ) : null}
           <Section title={BATTLE_TEXT.statuses}>
             {statuses.length === 0 ? (
               <AppText variant="body" tone="muted">

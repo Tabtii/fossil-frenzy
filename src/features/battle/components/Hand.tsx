@@ -93,6 +93,7 @@ export const Hand = memo(function Hand({
                 y={position.y}
                 rotate={position.rotate}
                 order={index}
+                overlap={layout.overlap}
                 width={layout.cardWidth}
                 height={layout.cardHeight}
                 centerOffset={position.x + layout.cardWidth / 2 - width / 2}

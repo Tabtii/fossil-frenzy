@@ -1,57 +1,26 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
-import { colors, eraColors, radii, spacing } from '@/ui';
+import { colors, radii } from '@/ui';
 
-// Decorative cross-section of rock layers with buried finds (sand tones from
-// the amber accent and the Trias "desert" era colour).
-
-const LAYERS = [
-  { color: colors.accentSoft, items: ['🪨', '🐚'] },
-  { color: eraColors.trias.soft, items: ['🦴', '🪨', '🦷'] },
-  { color: colors.accentSoft, items: ['🐚', '🦴'] },
-] as const;
-
-export const DigSite = memo(function DigSite() {
+// Two equally tall panoramas share one atlas. Keep the seam outside the frame.
+export function SiteScene({ camp = false }: { camp?: boolean }) {
   return (
-    <View
-      style={styles.root}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-    >
-      {LAYERS.map((layer, index) => (
-        <View
-          key={index}
-          style={[styles.layer, { backgroundColor: layer.color }, index % 2 === 1 && styles.layerOffset]}
-        >
-          {layer.items.map((item, itemIndex) => (
-            <Text key={itemIndex} style={styles.item} allowFontScaling={false}>
-              {item}
-            </Text>
-          ))}
-        </View>
-      ))}
+    <View style={styles.root} accessible={camp} accessibilityRole="image"
+      accessibilityLabel={camp ? 'Ein Lagerfeuer unter dem Sternenhimmel' : undefined}>
+      <Image source={require('../../../../assets/field/sites.png')} resizeMode="stretch" accessible={false}
+        style={[styles.atlas, camp ? styles.top : styles.bottom]} />
     </View>
   );
+}
+
+export const DigSite = memo(function DigSite() {
+  return <SiteScene />;
 });
 
 const styles = StyleSheet.create({
-  root: {
-    borderRadius: radii.lg,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.accentBorder,
-    backgroundColor: colors.surface,
-  },
-  layer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingVertical: spacing.xs,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.accentBorder,
-  },
-  layerOffset: { paddingHorizontal: spacing.xxl },
-  item: { fontSize: 18, lineHeight: 24, opacity: 0.85, color: colors.textSecondary },
+  root: { width: '100%', aspectRatio: 3.05, overflow: 'hidden', borderRadius: radii.md, borderWidth: 1, borderColor: colors.borderStrong },
+  atlas: { position: 'absolute', width: '100%', height: '203%' },
+  top: { top: 0 },
+  bottom: { bottom: 0 },
 });

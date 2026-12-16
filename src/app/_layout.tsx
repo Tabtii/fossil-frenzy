@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
@@ -27,7 +28,9 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const hydrated = useHydrated();
-  useHideSplashWhenReady(hydrated);
+  const [loaded, fontError] = useFonts({ Journal: require('../../assets/fonts/Journal.ttf') });
+  useHideSplashWhenReady(hydrated && (loaded || !!fontError));
+  if (!loaded && !fontError) return null;
 
   return (
     <GestureHandlerRootView style={styles.root}>

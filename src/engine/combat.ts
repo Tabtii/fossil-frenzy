@@ -2,10 +2,8 @@ import { chooseOpeningMove, findMove } from './combat/ai';
 import { addStatus, computeHitDamage, decrementStatus, statusOf } from './combat/damage';
 import {
   BASE_ENERGY,
-  CARDS_PER_TURN,
   beginAction,
   checkCombatEnd,
-  drawCards,
   getCardDef,
   getEnemyDef,
   rejectAction,
@@ -13,6 +11,7 @@ import {
 } from './combat/draft';
 import { previewCardDamage, resolveCardEffects, type PlayContext } from './combat/effects';
 import { isSelfHitMove, runEnemyTurn } from './combat/enemyTurn';
+import { afterCard, closeRound, COVER, openTurn, type Terrain } from './terrain';
 import { resolveCard } from './describe';
 import { nextInt, shuffle, toUint32 } from './rng';
 import type { CardInstance, CombatState, ContentDB, IntentKind, IntentView, PlayCheck } from './types';
@@ -25,6 +24,7 @@ export { BASE_ENERGY, CARDS_PER_TURN, HAND_LIMIT } from './combat/draft';
 export { computeHitDamage } from './combat/damage';
 
 export interface StartCombatInput {
+  terrain?: Terrain;
   deck: CardInstance[];
   playerHp: number;
   playerMaxHp: number;
@@ -75,7 +75,11 @@ export function startCombat(db: ContentDB, input: StartCombatInput): CombatState
     rngState: rng,
     events: [{ type: 'turnStart', turn: 1 }],
   };
-  drawCards(state, CARDS_PER_TURN);
+  if (input.terrain) {
+    if (def.tier === 'boss') state.pendingTerrain = input.terrain;
+    else state.terrain = input.terrain;
+  }
+  openTurn(state);
   return state;
 }
 
@@ -120,7 +124,11 @@ export function playCard(db: ContentDB, state: CombatState, uid: string): Combat
   if (def.type === 'attack') d.attacksPlayedThisTurn += 1;
   d.events.push({ type: 'cardPlayed', uid: card.uid, defId: card.defId });
 
+  if (d.terrain === 'ferns' && d.cardsPlayedThisTurn === 1 && def.type === 'defense') {
+    d.enemy.block = Math.max(0, d.enemy.block - COVER);
+  }
   resolveCardEffects(d, ctx, resolved.effects);
+  afterCard(d, def.type);
 
   if (resolved.exhaust) d.exhaustPile.push(card);
   else d.discardPile.push(card);
@@ -150,7 +158,8 @@ export function endTurn(db: ContentDB, state: CombatState): CombatState {
   d.turn += 1;
   d.events.push({ type: 'turnStart', turn: d.turn });
   d.energy = d.maxEnergy;
-  drawCards(d, CARDS_PER_TURN);
+  closeRound(d);
+  openTurn(d);
   d.cardsPlayedThisTurn = 0;
   d.attacksPlayedThisTurn = 0;
   return d;

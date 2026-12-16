@@ -1,4 +1,6 @@
 import { canPlay, endTurn, playCard, startCombat } from './combat';
+import { trailCard } from './run/trail';
+import { terrainFor } from './terrain';
 import { deriveSeed, nextFloat } from './rng';
 import { eraForAct, generateActMap } from './run/map';
 import { MAX_HP_GAIN, rollCardChoices } from './run/rewards';
@@ -50,7 +52,7 @@ const ZERO_STATS: RunStats = {
 };
 
 /** Map seed of an act: depends only on the run seed, not on the player's choices. */
-function mapSeed(seed: number, act: number): number {
+export function mapSeed(seed: number, act: number): number {
   return deriveSeed(seed, MAP_SALT + act);
 }
 
@@ -143,8 +145,16 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
     case 'elite':
     case 'boss': {
       if (node.enemyId === undefined || !db.enemies[node.enemyId]) return run;
+      const trail = trailCard(db, run.seed, run.act, node);
+      const replace = trail && run.visited.length === 0
+        ? run.deck.findIndex((c) => c.defId === trail.original.id && !c.upgraded)
+        : -1;
+      const deck = trail && replace >= 0
+        ? run.deck.map((c, i) => i === replace ? { ...c, defId: trail.card.id } : c)
+        : run.deck;
       const combat = startCombat(db, {
-        deck: [...run.deck],
+        terrain: terrainFor(run.seed, run.act, node),
+        deck: [...deck],
         playerHp: run.hp,
         playerMaxHp: run.maxHp,
         enemyId: node.enemyId,
@@ -152,6 +162,7 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
       });
       return {
         ...moved,
+        deck,
         rngState: nextFloat(run.rngState).state,
         screen: { type: 'combat', nodeId: node.id, combat },
       };

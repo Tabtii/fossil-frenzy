@@ -1,7 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useMemo, useState } from 'react';
-import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 
+import { regions, terrainHint } from '@/features/terrain';
 import { CONTENT } from '@/data';
 import { STATUS_INFO } from '@/engine/describe';
 import { getIntent } from '@/engine/combat';
@@ -122,6 +123,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
   const act = useGameStore(selectAct);
   const deck = useGameStore(selectDeck);
   const node = useCurrentNode();
+  const region = combat.terrain ?? combat.pendingTerrain;
 
   const entries = useMemo(() => buildHandEntries(CONTENT, combat), [combat]);
   const intent = useMemo(() => (combat.phase === 'player' ? getIntent(CONTENT, combat) : null), [combat]);
@@ -233,6 +235,15 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
               onPause={openPause}
               pauseDisabled={locked}
             />
+            {region ? (
+              <Pressable onPress={openEnemySheet} accessibilityRole="button" disabled={locked}
+                accessibilityLabel={`${regions[region].name}. ${terrainHint(combat)}. Regeln anzeigen`}
+                hitSlop={{bottom: 8}} style={styles.terrain} testID="combat-terrain">
+                <AppText variant="label" tone="accent">{regions[region].name}</AppText>
+                <AppText variant="caption" style={styles.hint}>{terrainHint(combat)}</AppText>
+                <AppText variant="subheading" tone="accent">›</AppText>
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={arenaStyle} onLayout={onArenaLayout} pointerEvents="box-none">
@@ -332,6 +343,8 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
 
       <BattlePauseSheet visible={pauseOpen && outcome === null} act={act} floor={node?.floor ?? null} onClose={closePause} onLeave={leavePausedRun} reducedMotion={settings.reducedMotion} />
       <EnemyInfoSheet
+        region={region}
+        pending={!!combat.pendingTerrain}
         visible={enemySheet}
         onClose={closeEnemySheet}
         enemy={combat.enemy}
@@ -362,6 +375,8 @@ const styles = StyleSheet.create({
   frame: { flex: 1 },
   column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
   arena: { flex: 1, zIndex: zIndex.base },
+  terrain: { flexDirection: 'row', alignItems: 'center', minHeight: 34, gap: spacing.sm, borderTopColor: colors.border, borderTopWidth: 1 },
+  hint: { flex: 1 },
   topPanel: { backgroundColor: colors.arenaHud, borderBottomWidth: 1, borderBottomColor: colors.arenaRim },
   overlaySlot: {
     position: 'absolute',

@@ -14,29 +14,29 @@ import type { CardType, Era, IntentKind, Rarity, StatusId } from '@/engine/types
 
 export const colors = {
   // Backgrounds and surfaces (forest ink, lightest last).
-  background: '#0D191A',
-  backgroundDeep: '#081213',
-  surface: '#142426',
-  surfaceRaised: '#1B2F31',
-  surfaceHigh: '#233638',
-  surfacePressed: '#2D4445',
+  background: '#091811',
+  backgroundDeep: '#06100D',
+  surface: '#10251E',
+  surfaceRaised: '#183128',
+  surfaceHigh: '#203E32',
+  surfacePressed: '#315342',
   card: '#182A2C',
   cardText: '#1D3032',
-  cardPaper: '#E7D9BB',
+  cardPaper: '#F3DEAE',
   cardPaperText: '#25322C',
   cardPaperMuted: '#515B47',
   cardPositive: '#195F3D',
   cardNegative: '#9F2736',
   cardFrame: '#AC8C54',
   cardFrameDeep: '#665337',
-  cardTitle: '#163431',
+  cardTitle: '#193027',
   cardEtching: 'rgba(102, 83, 55, 0.18)',
-  arenaShade: 'rgba(5, 16, 17, 0.34)',
-  arenaHud: 'rgba(8, 23, 24, 0.94)',
+  arenaShade: 'rgba(5, 16, 17, 0.16)',
+  arenaHud: 'rgba(8, 25, 18, 0.92)',
   arenaRim: 'rgba(203, 169, 100, 0.55)',
 
-  border: '#304749',
-  borderStrong: '#506B67',
+  border: '#524D34',
+  borderStrong: '#A5854D',
   divider: 'rgba(255, 255, 255, 0.08)',
   backdrop: 'rgba(4, 12, 13, 0.78)',
   scrim: 'rgba(4, 12, 13, 0.45)',
@@ -45,15 +45,15 @@ export const colors = {
   transparent: 'transparent',
 
   // Text
-  text: '#F2EEE4',
-  textSecondary: '#C5D2C8',
-  textMuted: '#A0B8AF',
+  text: '#FFF0CB',
+  textSecondary: '#E3D9BD',
+  textMuted: '#BDBCA1',
   textDisabled: '#78928A',
-  textInverse: '#0D191A',
+  textInverse: '#091811',
   textShadow: 'rgba(0, 0, 0, 0.75)',
 
   // Brand accent: fossil amber.
-  accent: '#F2B544',
+  accent: '#FFC45A',
   accentPressed: '#D99A2B',
   accentSoft: 'rgba(242, 181, 68, 0.16)',
   accentBorder: 'rgba(242, 181, 68, 0.55)',
@@ -120,7 +120,7 @@ export const rarityColors: Record<Rarity, string> = {
   starter: '#91AAA1',
   common: '#B8C9BF',
   uncommon: '#4DC3D6',
-  rare: '#F2B544',
+  rare: '#FFC45A',
 };
 
 /** Status chip colours (all ≥ 4.6:1 on surfaceRaised). */
@@ -173,11 +173,11 @@ export function space(steps: number): number {
 export const radii = {
   none: 0,
   xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 28,
+  sm: 4,
+  md: 6,
+  lg: 8,
+  xl: 10,
+  xxl: 14,
   pill: 999,
 } as const;
 
@@ -242,10 +242,10 @@ export type TextVariant =
   | 'number';
 
 export const typography: Record<TextVariant, TextStyle> = {
-  display: { fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: 0.2 },
-  title: { fontSize: 24, lineHeight: 30, fontWeight: '800' },
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
-  subheading: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
+  display: { fontFamily: 'Journal', fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: 0.2 },
+  title: { fontFamily: 'Journal', fontSize: 24, lineHeight: 30, fontWeight: '800' },
+  heading: { fontFamily: 'Journal', fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  subheading: { fontFamily: 'Journal', fontSize: 17, lineHeight: 22, fontWeight: '600' },
   body: { fontSize: 15, lineHeight: 21, fontWeight: '400' },
   bodyStrong: { fontSize: 15, lineHeight: 21, fontWeight: '700' },
   label: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0.2 },

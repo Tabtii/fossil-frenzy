@@ -156,9 +156,11 @@ describe('BattleScreen', () => {
   });
 
   it('selects a card with the first activation and plays it with the second', () => {
-    startCombat();
+    startCombat(7);
     const { root } = render();
     const before = combat();
+    expect(before.terrain).toBe('mist');
+    expect(before.hand).toHaveLength(4);
     const first = handCards(root)[0];
     if (!first) throw new Error('empty hand');
     const uid = String(first.props.testID).replace('hand-card-', '');
@@ -173,11 +175,11 @@ describe('BattleScreen', () => {
     accessibilityAction(selected as ReactTestInstance, 'activate');
     expect(combat().hand.some((card) => card.uid === uid)).toBe(false);
     expect(combat().energy).toBeLessThan(before.energy);
-    expect(handCards(root)).toHaveLength(before.hand.length - 1);
+    expect(handCards(root)).toHaveLength(before.hand.length - 1 + 2);
   });
 
   it('plays the selected card by tapping the enemy', () => {
-    startCombat();
+    startCombat(42);
     const { root } = render();
     const handSize = combat().hand.length;
     const first = handCards(root)[0];

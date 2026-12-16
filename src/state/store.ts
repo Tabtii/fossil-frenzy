@@ -1,3 +1,5 @@
+import { TERRAINS } from '@/engine/terrain';
+import { trailCard } from '@/engine/run/trail';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create, type StoreApi } from 'zustand';
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
@@ -12,6 +14,8 @@ import {
   currentNode,
   deckFossils,
   enterNode as engineEnterNode,
+  generateActMap,
+  mapSeed,
   resolveCombat as engineResolveCombat,
   runEndTurn,
   runPlayCard,
@@ -156,6 +160,11 @@ function isCombatant(value: unknown): boolean {
 
 function isCombat(value: unknown, db: ContentDB): value is CombatState {
   if (!isRecord(value)) return false;
+  for (const key of ['terrain', 'pendingTerrain'] as const) {
+    const field = value[key];
+    if (field !== undefined && !TERRAINS.some((item) => item === field)) return false;
+  }
+  if (value.terrain && value.pendingTerrain) return false;
   const { enemy } = value;
   const valid = (
     isCombatant(value.player) &&
@@ -247,7 +256,15 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
   if (!isNatural(hp) || !isNatural(maxHp) || maxHp <= 0 || hp > maxHp) return null;
   if (!isMap(map, db) || !isStringArray(visited) || !isCardList(deck, db)) return null;
   const nodeIds = new Set(map.map((node) => node.id));
-  if (!visited.every((id) => nodeIds.has(id))) return null;
+  // The path spans all acts, but only the current map is saved. Rebuild the
+  // earlier maps for history checks only. Active positions must stay on this map.
+  const historyIds = new Set(nodeIds);
+  for (let previous = 0; previous < act; previous++) {
+    for (const node of generateActMap(db, previous, mapSeed(seed, previous))) {
+      historyIds.add(node.id);
+    }
+  }
+  if (!visited.every((id) => historyIds.has(id))) return null;
   if (currentNodeId !== null && !(typeof currentNodeId === 'string' && nodeIds.has(currentNodeId))) {
     return null;
   }
@@ -467,7 +484,12 @@ export const useGameStore = create<GameStore>()(
             (run) => engineEnterNode(CONTENT, run, nodeId),
             (meta, next) => {
               const node = currentNode(next);
-              return node ? recordRunProgress(meta, next.act, node.floor) : meta;
+              if (!node) return meta;
+              const progress = recordRunProgress(meta, next.act, node.floor);
+              const trail = trailCard(CONTENT, next.seed, next.act, node);
+              return trail && next.deck.some((c) => c.defId === trail.card.id)
+                ? discoverCard(progress, trail.card.id)
+                : progress;
             },
           ),
 

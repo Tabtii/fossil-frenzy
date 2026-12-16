@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { CONTENT } from '@/data';
@@ -10,7 +10,7 @@ import { ContinueButton } from '@/features/shell/ContinueButton';
 import { ExpeditionSetupSheet, type ExpeditionSetupMode } from '@/features/shell/ExpeditionSetupSheet';
 import { FieldGuideSheet } from '@/features/shell/FieldGuideSheet';
 import { usePressGuard } from '@/features/shell/hooks';
-import { MenuTile } from '@/features/shell/MenuTile';
+import { FieldMark } from '@/ui/components/FieldMark';
 import {
   cardProgress,
   fossilProgress,
@@ -24,7 +24,7 @@ import {
 import * as haptics from '@/lib/haptics';
 import { useGameActions, useHydrated, useMeta } from '@/state/selectors';
 import { useGameStore } from '@/state/store';
-import { AppText, Button, colors, ERA_ICONS, IconButton, radii, Screen, spacing, useLayout } from '@/ui';
+import { AppText, Button, colors, ERA_ICONS, IconButton, Screen, useLayout } from '@/ui';
 
 export default function HomeScreen() {
   const hydrated = useHydrated();
@@ -108,7 +108,7 @@ export default function HomeScreen() {
       ) : null}
       <Button
         label="Neue Expedition"
-        icon="🧭"
+        icon={<FieldMark name="compass" ink={activeRun ? undefined : colors.onAccent} size={27} />}
         size="lg"
         variant={activeRun ? 'secondary' : 'primary'}
         fullWidth
@@ -121,64 +121,44 @@ export default function HomeScreen() {
   );
 
   return (
-    <Screen scroll
-      header={
-        <View style={styles.masthead}>
-          <View style={styles.brand}>
-            <AppText variant="overline" tone="muted">DEIN EXPEDITIONSLAGER</AppText>
-            <AppText variant="title" accessibilityRole="header"><AppText variant="title" tone="accent">Fossil</AppText> Frenzy</AppText>
-          </View>
-          <IconButton icon="⚙️" accessibilityLabel="Einstellungen" onPress={onSettings} testID="home-settings" />
+    <Screen scroll padded={false} contentStyle={styles.body}>
+      <View style={styles.hero} accessible accessibilityRole="image" accessibilityLabel="Fossil Frenzy">
+        <Image source={require('../../assets/field/valley.png')} style={styles.art} accessible={false} />
+        <Image source={require('../../assets/field/fade.png')} resizeMode="stretch" style={styles.fade} accessible={false} />
+      </View>
+      <View style={styles.menu}>
+        {footer}
+        <View style={styles.row}>
+          <Pressable style={styles.link} accessibilityRole="button" disabled={!hydrated} onPress={() => setSetupMode('daily')} testID="home-daily">
+            <FieldMark name="sun" size={19} /><AppText variant="subheading">Heute spielen</AppText>
+          </Pressable>
+          <View style={styles.diamond} />
+          <Pressable style={styles.link} accessibilityRole="button" disabled={!hydrated} accessibilityLabel="Expeditionscode eingeben" onPress={() => setSetupMode('code')} testID="home-code">
+            <FieldMark name="code" size={17} /><AppText variant="subheading">Mit Code</AppText>
+          </Pressable>
         </View>
-      }
-      contentStyle={styles.body}
-      footer={footer}
-    >
-      <View style={styles.hero}>
-        <Image source={require('../../assets/art/expedition-valley.webp')} resizeMode="cover" style={[StyleSheet.absoluteFill, styles.heroImage]} accessible={false} />
-        <View style={styles.heroCaption}>
-          <AppText variant="overline" tone="accent">EIN DECK. MILLIONEN JAHRE.</AppText>
-          <AppText variant="heading">Die Urzeit wartet auf dich.</AppText>
-          <AppText variant="caption" tone="secondary">4 Zeitalter · {Object.keys(CONTENT.cards).length} Karten · dein Weg</AppText>
+        <View style={stackTiles ? styles.stack : styles.row}>
+          {([
+            ['home-fossils', 'Dino-Wiki', `${fossils.total} Steckbriefe · ${fossils.found} Funde`, require('../../assets/art/creatures/triceratops.webp'), onFossils],
+            ['home-collection', 'Sammlung', progressText(cards, 'Karten'), require('../../assets/art/creatures/smilodon.webp'), onCollection],
+          ] as const).map(([id,title,caption,art,openPage]) => (
+            <Pressable key={id} accessibilityRole="button" accessibilityLabel={`${title}, ${caption}`} onPress={openPage} testID={id}
+              style={({pressed}) => [styles.archive, !stackTiles && styles.flex, pressed && styles.pressed]}>
+              <Image source={art} style={styles.portrait} accessible={false} />
+              <Image source={require('../../assets/field/fade.png')} resizeMode="stretch" style={styles.veil} accessible={false} />
+              <AppText variant="heading" align="center">{title}</AppText>
+              <AppText variant="caption" tone="secondary" align="center">{caption}</AppText>
+            </Pressable>
+          ))}
         </View>
-      </View>
-      <AppText variant="label" tone="muted" accessibilityLabel={homeStatsAccessibilityLabel(meta)}>
-        {homeStatsText(meta)}
-      </AppText>
-      <View style={styles.sectionHeading}>
-        <AppText variant="subheading">Deine Entdeckungen</AppText>
-        <AppText variant="overline" tone="accent">FELDARCHIV</AppText>
-      </View>
-      <View style={stackTiles ? styles.tilesStacked : styles.tiles}>
-        <MenuTile
-          icon="📖"
-          title="Dino-Wiki"
-          caption={`${fossils.total} Steckbriefe · ${fossils.found} Funde`}
-          onPress={onFossils}
-          vertical={!stackTiles}
-          style={stackTiles ? styles.tileStacked : undefined}
-          testID="home-fossils"
-        />
-        <MenuTile
-          icon="🃏"
-          title="Sammlung"
-          caption={progressText(cards, 'Karten')}
-          onPress={onCollection}
-          vertical={!stackTiles}
-          style={stackTiles ? styles.tileStacked : undefined}
-          testID="home-collection"
-        />
-      </View>
-      <View style={styles.expeditions}>
-        <AppText variant="overline" tone="accent">NEUE SPUREN</AppText>
-        <AppText variant="subheading">Ein neuer Tag. Eine neue Expedition.</AppText>
-        <AppText variant="caption" tone="secondary">Erkunde die Tageswelt oder folge einem Expeditionscode.</AppText>
-        <View style={stackTiles ? styles.tilesStacked : styles.tiles}>
-          <Button label="Heute spielen" variant="secondary" disabled={!hydrated} onPress={() => setSetupMode('daily')} style={styles.flex} testID="home-daily" />
-          <Button label="Mit Code" variant="ghost" accessibilityLabel="Expeditionscode eingeben" disabled={!hydrated} onPress={() => setSetupMode('code')} style={styles.flex} testID="home-code" />
+        <View style={styles.row}>
+          <IconButton icon={<FieldMark name="book" />} accessibilityLabel="So spielst du Fossil Frenzy" onPress={() => setGuideOpen(true)} testID="home-guide" />
+          <AppText variant="caption" tone="muted" align="center" style={styles.flex} accessibilityLabel={homeStatsAccessibilityLabel(meta)}>
+            {homeStatsText(meta)}
+          </AppText>
+          <IconButton icon={<FieldMark name="gear" />} accessibilityLabel="Einstellungen" onPress={onSettings} testID="home-settings" />
         </View>
       </View>
-      <Button label="So spielst du Fossil Frenzy" icon="📒" variant="ghost" onPress={() => setGuideOpen(true)} fullWidth testID="home-guide" />
       <ExpeditionSetupSheet mode={setupMode} onClose={() => setSetupMode(null)} onStart={requestRun} reducedMotion={meta.settings.reducedMotion} />
       <FieldGuideSheet visible={guideOpen} onClose={() => setGuideOpen(false)} reducedMotion={meta.settings.reducedMotion} />
     </Screen>
@@ -186,16 +166,18 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  masthead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
-  brand: { flex: 1, gap: spacing.xxs },
-  body: { gap: spacing.lg, paddingTop: spacing.xs },
-  hero: { aspectRatio: 1.42, borderRadius: radii.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'flex-end', backgroundColor: colors.surface },
-  heroImage: { width: '100%', height: '100%' },
-  heroCaption: { padding: spacing.lg, gap: spacing.xs, backgroundColor: colors.artCaption },
-  sectionHeading: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs },
-  expeditions: { gap: spacing.sm, padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  body: { flexGrow: 1 },
+  hero: { width: '100%', aspectRatio: 0.8 },
+  art: { width: '100%', height: '100%' },
+  fade: { position: 'absolute', width: '100%', bottom: 0, height: '20%' },
+  menu: { marginTop: -52, paddingHorizontal: 18, paddingBottom: 20, gap: 8, flexGrow: 1, justifyContent: 'space-evenly' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  link: { flex: 1, minHeight: 48, flexDirection: 'row', gap: 7, justifyContent: 'center', alignItems: 'center' },
+  diamond: { width: 6, height: 6, transform: [{rotate: '45deg'}], backgroundColor: colors.borderStrong },
+  stack: { gap: 10 },
   flex: { flex: 1 },
-  tiles: { flexDirection: 'row', gap: spacing.sm },
-  tilesStacked: { gap: spacing.sm },
-  tileStacked: { flex: 0 },
+  archive: { overflow: 'hidden', minHeight: 136, justifyContent: 'flex-end', paddingVertical: 9, borderRadius: 6, borderWidth: 1.5, borderColor: colors.borderStrong, backgroundColor: colors.backgroundDeep },
+  portrait: { position: 'absolute', width: '100%', height: '100%', top: 0 },
+  veil: { position: 'absolute', bottom: 0, width: '100%', height: '66%', opacity: 1 },
+  pressed: { opacity: 0.75 },
 });

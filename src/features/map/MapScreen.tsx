@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { type LayoutChangeEvent, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, type LayoutChangeEvent, ScrollView, StyleSheet, View } from 'react-native';
 
 import { eraForAct } from '@/engine/run';
 import type { MapNode } from '@/engine/types';
@@ -7,7 +7,7 @@ import { usePressGuard } from '@/features/shell/hooks';
 import { useLeaveRun } from '@/features/shell/RunShell';
 import * as haptics from '@/lib/haptics';
 import { useAvailableNodes, useGameActions, useMeta, useRun, useSettings } from '@/state/selectors';
-import { AppText, eraColors, radii, Screen, spacing, useLayout, useReduceMotion } from '@/ui';
+import { AppText, colors, Screen, spacing, useLayout, useReduceMotion } from '@/ui';
 
 import { DeckSheet } from './components/DeckSheet';
 import { ExpeditionMap } from './components/ExpeditionMap';
@@ -104,7 +104,9 @@ export function MapScreen() {
 
   const selectedNode = selectedId !== null ? (nodes.find((node) => node.id === selectedId) ?? null) : null;
   const selectedState = selectedNode ? nodeState(mapState, selectedNode.id) : 'unreachable';
-  const hint = available.length > 0 ? 'Tippe auf einen leuchtenden Ort, um weiterzuziehen.' : 'Gleich geht es weiter …';
+  const hint = act === 0 && currentNodeId === null
+    ? 'Dein erster Weg bestimmt eine Karte im Startdeck.'
+    : available.length > 0 ? 'Wähle eine goldene Wegmarke.' : 'Gleich geht es weiter …';
 
   return (
     <Screen
@@ -137,13 +139,16 @@ export function MapScreen() {
       <ScrollView
         ref={scrollRef}
         style={styles.flex}
-        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: gutter }]}
+        contentContainerStyle={styles.scrollContent}
         onLayout={onViewportLayout}
         showsVerticalScrollIndicator={false}
         accessibilityLabel="Expeditionskarte"
       >
-        <View style={[styles.panel, { backgroundColor: eraColors[era].soft }]}>
+        <View style={styles.panel}>
+          <Image source={require('../../../assets/field/atlas.png')} style={styles.atlas} resizeMode="stretch" accessible={false} />
           <ExpeditionMap
+            seed={run.seed}
+            act={act}
             nodes={nodes}
             layout={layout}
             mapState={mapState}
@@ -155,6 +160,8 @@ export function MapScreen() {
       </ScrollView>
 
       <NodeSheet
+        seed={run.seed}
+        act={act}
         node={selectedNode}
         state={selectedState}
         onClose={closeNode}
@@ -176,6 +183,7 @@ export function MapScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrollContent: { flexGrow: 1, justifyContent: 'center' },
-  panel: { borderRadius: radii.xl, alignItems: 'center' },
+  panel: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderBottomWidth: 2, borderColor: colors.borderStrong },
+  atlas: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   footer: { gap: spacing.sm },
 });

@@ -1,3 +1,4 @@
+import { FieldMark } from '@/ui/components/FieldMark';
 import { memo, useCallback, useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -9,12 +10,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import type { Terrain } from '@/engine/terrain';
+import { regions } from '@/features/terrain';
 import type { Era, MapNode } from '@/engine/types';
 import { colors, eraColors, fontScale, glow, radii } from '@/ui';
 
-import { NODE_INFO, nodeAccessibilityHint, nodeAccessibilityLabel, type NodeState } from '../mapModel';
+import { nodeAccessibilityHint, nodeAccessibilityLabel, type NodeState } from '../mapModel';
 
 export interface MapNodeButtonProps {
+  terrain?: Terrain;
   node: MapNode;
   state: NodeState;
   /** Centre and diameter in dp (from the map layout). */
@@ -65,6 +69,7 @@ function PulseRing({ size, reduceMotion }: { size: number; reduceMotion: boolean
 /** Round, tappable map node (≥ 56 dp) with type icon and state styling. */
 export const MapNodeButton = memo(function MapNodeButton({
   node,
+  terrain,
   state,
   x,
   y,
@@ -74,9 +79,9 @@ export const MapNodeButton = memo(function MapNodeButton({
   onPress,
 }: MapNodeButtonProps) {
   const handlePress = useCallback(() => onPress(node), [node, onPress]);
-  const info = NODE_INFO[node.type];
+
   const isBoss = node.type === 'boss';
-  const iconSize = Math.round(size * (isBoss ? 0.46 : 0.42));
+  const iconSize = Math.round(size * (isBoss ? 0.59 : 0.51));
   const position = { left: x - size / 2, top: y - size / 2, width: size, height: size };
 
   return (
@@ -84,7 +89,7 @@ export const MapNodeButton = memo(function MapNodeButton({
       {state === 'available' ? <PulseRing size={size} reduceMotion={reduceMotion} /> : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={nodeAccessibilityLabel(node, state)}
+        accessibilityLabel={nodeAccessibilityLabel(node, state) + (terrain ? `, ${regions[terrain].name}` : '')}
         accessibilityHint={nodeAccessibilityHint(state)}
         accessibilityState={{ selected: state === 'current' }}
         onPress={handlePress}
@@ -95,24 +100,25 @@ export const MapNodeButton = memo(function MapNodeButton({
           stateStyles[state],
           isBoss && state !== 'current' && state !== 'available' && { borderColor: eraColors[era].main },
           isBoss && styles.boss,
+          state === 'available' && styles.gold,
           pressed && styles.pressed,
         ]}
       >
-        <Text
-          style={[styles.icon, { fontSize: iconSize, lineHeight: Math.round(iconSize * 1.25) }]}
-          allowFontScaling={false}
-          accessible={false}
-        >
-          {info.icon}
-        </Text>
+        <View style={[styles.inset, state === 'available' && { borderColor: colors.cardFrameDeep }]} />
+        <FieldMark name={node.type} size={iconSize} ink={state === 'available' ? colors.onAccent : undefined} />
       </Pressable>
+      {terrain && state !== 'unreachable' && state !== 'visited' ? (
+        <View pointerEvents="none" style={[styles.tag, { top: size - 4 }]}>
+          <Text style={styles.tagText} numberOfLines={1} maxFontSizeMultiplier={1.1} accessible={false}>{regions[terrain].name}</Text>
+        </View>
+      ) : null}
       {state === 'visited' || state === 'current' ? (
         <View
           style={[styles.badge, state === 'current' ? styles.badgeCurrent : styles.badgeVisited]}
           pointerEvents="none"
         >
           <Text style={styles.badgeText} maxFontSizeMultiplier={fontScale.badge} accessible={false}>
-            {state === 'current' ? '📍' : '✓'}
+            {state === 'current' ? '◆' : '✓'}
           </Text>
         </View>
       ) : null}
@@ -123,15 +129,19 @@ export const MapNodeButton = memo(function MapNodeButton({
 const BADGE = 22;
 
 const styles = StyleSheet.create({
+  tag: { position: 'absolute', width: 68, alignItems: 'center' },
+  tagText: { fontSize: 11, lineHeight: 16, fontWeight: '700', color: colors.text, backgroundColor: colors.backgroundDeep, borderColor: colors.cardFrame, borderWidth: 1, borderRadius: radii.sm, paddingHorizontal: 5 },
   anchor: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   node: {
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.cardFrameDeep,
+    backgroundColor: colors.surface,
   },
-  boss: { borderWidth: 3 },
+  boss: { borderWidth: 3, backgroundColor: colors.cardNegative },
+  gold: { backgroundColor: colors.accent, borderColor: colors.onAccent, ...glow(colors.accent, 10) },
+  inset: { ...StyleSheet.absoluteFill, margin: 2, borderWidth: 1, borderColor: colors.accentBorder, borderRadius: radii.pill },
   pressed: { transform: [{ scale: 0.94 }] },
   icon: { textAlign: 'center', color: colors.text },
   ring: { position: 'absolute', borderWidth: 3, borderColor: colors.accent },
@@ -149,7 +159,7 @@ const styles = StyleSheet.create({
     borderColor: colors.background,
   },
   badgeVisited: { backgroundColor: colors.success },
-  badgeCurrent: { backgroundColor: colors.surfaceHigh },
+  badgeCurrent: { backgroundColor: colors.accent },
   badgeText: { color: colors.onSuccess, fontSize: 12, lineHeight: 16, fontWeight: '900', textAlign: 'center' },
 });
 

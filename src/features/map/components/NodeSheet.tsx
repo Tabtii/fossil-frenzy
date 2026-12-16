@@ -1,6 +1,12 @@
+import { FieldMark } from '@/ui/components/FieldMark';
+import { FossilArtwork } from '@/ui/components/FossilArtwork';
 import { memo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { describeCard } from '@/engine/describe';
+import { trailCard } from '@/engine/run/trail';
+import { terrainFor } from '@/engine/terrain';
+import { regions } from '@/features/terrain';
 import { CONTENT } from '@/data';
 import type { MapNode } from '@/engine/types';
 import { AppText, BottomSheet, Button, colors, Pill, radii, spacing } from '@/ui';
@@ -9,6 +15,8 @@ import { nodeSheetInfo, type NodeState } from '../mapModel';
 
 export interface NodeSheetProps {
   /** Tapped node; null closes the sheet. */
+  seed: number;
+  act: number;
   node: MapNode | null;
   state: NodeState;
   onClose: () => void;
@@ -17,20 +25,22 @@ export interface NodeSheetProps {
 }
 
 /** Small confirm sheet: node type, enemy preview for fights and "Betreten". */
-export const NodeSheet = memo(function NodeSheet({ node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
+export const NodeSheet = memo(function NodeSheet({ seed, act, node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
   // Keep the last node visible while the sheet slides closed.
   const [shown, setShown] = useState<{ node: MapNode; state: NodeState } | null>(null);
   if (node !== null && (shown === null || shown.node !== node || shown.state !== state)) {
     setShown({ node, state });
   }
   const info = shown ? nodeSheetInfo(CONTENT, shown.node, shown.state) : null;
+  const terrain = shown && terrainFor(seed, act, shown.node);
+  const trail = shown && trailCard(CONTENT, seed, act, shown.node);
   const canEnter = shown !== null && shown.state === 'available';
 
   const footer =
     shown !== null && canEnter ? (
       <Button
         label="Betreten"
-        icon="🧭"
+        icon={<FieldMark name="compass" ink={colors.onAccent} />}
         size="lg"
         fullWidth
         onPress={() => onEnter(shown.node)}
@@ -43,7 +53,7 @@ export const NodeSheet = memo(function NodeSheet({ node, state, onClose, onEnter
     <BottomSheet
       visible={node !== null}
       onClose={onClose}
-      title={info?.title}
+      title={info?.label}
       footer={footer}
       reducedMotion={reducedMotion}
       testID="map-node-sheet"
@@ -59,9 +69,9 @@ export const NodeSheet = memo(function NodeSheet({ node, state, onClose, onEnter
               accessible
               accessibilityLabel={`Gegner: ${info.enemy.name}, ${info.enemy.tierLabel}, ${info.enemy.hpText}`}
             >
-              <Text style={styles.enemyEmoji} allowFontScaling={false}>
-                {info.enemy.emoji}
-              </Text>
+              <View style={styles.enemyEmoji}>
+                <FossilArtwork fossilId={shown?.node.enemyId ? CONTENT.enemies[shown.node.enemyId]?.fossilId : undefined} emoji={info.enemy.emoji} />
+              </View>
               <View style={styles.enemyText}>
                 <AppText variant="subheading" numberOfLines={2}>
                   {info.enemy.name}
@@ -72,15 +82,33 @@ export const NodeSheet = memo(function NodeSheet({ node, state, onClose, onEnter
                     label={info.enemy.tierLabel}
                     tone={shown?.node.type === 'fight' ? 'neutral' : 'danger'}
                   />
-                  <Pill size="sm" label={info.enemy.hpText} icon="❤️" />
+                  <Pill size="sm" label={info.enemy.hpText} icon="♥" />
                 </View>
               </View>
             </View>
           ) : null}
-          <AppText variant="body" tone="secondary">
-            {info.hint}
-          </AppText>
-          {info.maxHpGain > 0 ? <Pill label={`Sieg: +${info.maxHpGain} Max-LP`} icon="❤️" tone="success" /> : null}
+          {terrain ? (
+            <View style={styles.enemyText} testID="node-terrain">
+              <AppText variant="subheading" tone="accent">
+                {shown?.node.type === 'boss' ? 'Ab halben LP im nächsten Zug · ' : ''}{regions[terrain].name}
+              </AppText>
+              <AppText>{regions[terrain].rule}</AppText>
+            </View>
+          ) : <AppText tone="secondary">{info.hint}</AppText>}
+          {trail && canEnter ? (
+            <View style={styles.enemy} testID="trail-card">
+              <View style={styles.trailArt}>
+                <FossilArtwork fossilId={trail.card.fossilId} emoji={trail.card.emoji} />
+              </View>
+              <View style={styles.enemyText}>
+                <AppText variant="overline" tone="accent">Startdeck · {trail.card.cost} Energie</AppText>
+                <AppText variant="subheading">{trail.card.name}</AppText>
+                <AppText variant="label">{describeCard(trail.card, false)}</AppText>
+                <AppText variant="caption" tone="secondary">Ersetzt eine Karte „{trail.original.name}“ für diesen Lauf.</AppText>
+              </View>
+            </View>
+          ) : null}
+          {info.maxHpGain > 0 ? <Pill label={`Sieg: +${info.maxHpGain} Max-LP`} icon="♥" tone="success" /> : null}
           {info.lockedReason ? (
             <AppText variant="bodyStrong" tone="muted">
               {info.lockedReason}
@@ -101,7 +129,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     backgroundColor: colors.surfaceRaised,
   },
-  enemyEmoji: { fontSize: 44, lineHeight: 54 },
+  trailArt: { width: 60, height: 80, overflow: 'hidden', borderRadius: radii.sm, borderWidth: 1, borderColor: colors.cardFrame },
+  enemyEmoji: { width: 78, height: 78, overflow: 'hidden', borderRadius: 39, borderWidth: 2, borderColor: colors.borderStrong },
   enemyText: { flex: 1, minWidth: 0, gap: spacing.xs },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 });

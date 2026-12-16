@@ -1,10 +1,11 @@
+import { FieldMark } from '@/ui/components/FieldMark';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, colors, opacity, radii, spacing } from '@/ui';
 
 export interface RestOptionProps {
-  icon: string;
+  icon: 'rest' | 'deck';
   title: string;
   description: string;
   onPress: () => void;
@@ -35,9 +36,7 @@ export const RestOption = memo(function RestOption({
       style={({ pressed }) => [styles.root, pressed && !disabled && styles.pressed, disabled && styles.disabled]}
     >
       <View style={styles.iconWrap}>
-        <Text style={styles.icon} allowFontScaling={false} accessible={false}>
-          {icon}
-        </Text>
+        <FieldMark name={icon} size={29} />
       </View>
       <View style={styles.text}>
         <AppText variant="subheading" tone={disabled ? 'disabled' : 'primary'}>

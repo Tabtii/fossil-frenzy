@@ -1,3 +1,4 @@
+import { FieldMark } from '@/ui/components/FieldMark';
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -34,7 +35,7 @@ export const MapHeader = memo(function MapHeader({
     <View style={styles.root}>
       <View style={styles.row}>
         <IconButton
-          icon="🏠"
+          icon={<FieldMark name="home" />}
           accessibilityLabel="Zur Startseite"
           accessibilityHint="Die Expedition wird gespeichert und kann später fortgesetzt werden."
           onPress={onHome}
@@ -60,7 +61,7 @@ export const MapHeader = memo(function MapHeader({
           </AppText>
         </View>
         <IconButton
-          icon="🃏"
+          icon={<FieldMark name="deck" />}
           accessibilityLabel={`Deck ansehen, ${deckSize} Karten`}
           onPress={onDeck}
           variant="filled"
@@ -69,8 +70,8 @@ export const MapHeader = memo(function MapHeader({
         />
       </View>
       <View style={styles.hpRow}>
-        <AppText variant="label" accessible={false} maxFontSizeMultiplier={fontScale.badge}>
-          ❤️
+        <AppText variant="label" tone="danger" accessible={false} maxFontSizeMultiplier={fontScale.badge}>
+          ♥
         </AppText>
         <StatBar value={hp} max={maxHp} size="md" reducedMotion={reducedMotion} style={styles.bar} />
       </View>
@@ -79,9 +80,9 @@ export const MapHeader = memo(function MapHeader({
 });
 
 const styles = StyleSheet.create({
-  root: { gap: spacing.sm, paddingBottom: spacing.sm },
+  root: { paddingTop: spacing.xs, gap: spacing.xs, paddingBottom: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  titles: { flex: 1, minWidth: 0 },
+  titles: { flex: 1, alignItems: 'center', minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   hpRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   bar: { flex: 1 },

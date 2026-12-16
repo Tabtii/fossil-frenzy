@@ -1,5 +1,7 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ButtonPlate } from '@/ui/components/ButtonPlate';
+import { FieldMark } from '@/ui/components/FieldMark';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, colors, elevation, fontScale, opacity, radii, sizes, spacing } from '@/ui';
 
@@ -20,7 +22,6 @@ export interface ContinueButtonProps {
 export const ContinueButton = memo(function ContinueButton({
   title,
   caption,
-  icon,
   onPress,
   disabled = false,
   accessibilityLabel,
@@ -38,9 +39,8 @@ export const ContinueButton = memo(function ContinueButton({
       testID={testID}
       style={({ pressed }) => [styles.root, pressed && styles.pressed, disabled && styles.disabled]}
     >
-      <Text style={styles.icon} allowFontScaling={false}>
-        {icon}
-      </Text>
+      <ButtonPlate variant="primary" large />
+      <FieldMark name="compass" ink={colors.onAccent} size={32} />
       <View style={styles.texts}>
         <AppText variant="subheading" tone="onAccent" style={styles.title} numberOfLines={1}>
           {title}
@@ -49,9 +49,6 @@ export const ContinueButton = memo(function ContinueButton({
           {caption}
         </AppText>
       </View>
-      <Text style={styles.chevron} maxFontSizeMultiplier={fontScale.badge}>
-        ›
-      </Text>
     </Pressable>
   );
 });
@@ -62,7 +59,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xxl,
     paddingVertical: spacing.sm,
     borderRadius: radii.lg,
     backgroundColor: colors.accent,
@@ -70,8 +67,6 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.accentPressed, transform: [{ scale: 0.98 }] },
   disabled: { opacity: opacity.disabled },
-  icon: { fontSize: 30, lineHeight: 36, color: colors.onAccent },
   texts: { flex: 1, minWidth: 0, gap: spacing.xxs },
   title: { fontWeight: '800' },
-  chevron: { color: colors.onAccent, fontSize: 28, lineHeight: 32, fontWeight: '700' },
 });

@@ -20,7 +20,7 @@ export function DigScreen() {
 
   return (
     <CardChoiceView
-      icon="⛏️"
+      icon="dig"
       title="Ausgrabung"
       subtitle="Unter dem Sand schimmern drei Funde. Lege einen frei und nimm ihn als Karte mit."
       intro={<DigSite />}

@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { terrainFor } from '@/engine/terrain';
 import type { Era, MapNode } from '@/engine/types';
 import { colors, radii } from '@/ui';
 
@@ -9,6 +10,8 @@ import { edgeState, type EdgeState, type MapState, nodeState } from '../mapModel
 import { MapNodeButton } from './MapNodeButton';
 
 export interface ExpeditionMapProps {
+  seed: number;
+  act: number;
   nodes: readonly MapNode[];
   layout: MapLayout;
   mapState: MapState;
@@ -17,8 +20,8 @@ export interface ExpeditionMapProps {
   onNodePress: (node: MapNode) => void;
 }
 
-const DOT_SIZE = 5;
-const DOT_SPACING = 11;
+const DOT_SIZE = 6;
+const DOT_SPACING = 12;
 
 /** Solid line for travelled/available edges, dotted path for the rest. */
 const Edge = memo(function Edge({ edge, state }: { edge: EdgePlacement; state: EdgeState }) {
@@ -60,6 +63,8 @@ const Edge = memo(function Edge({ edge, state }: { edge: EdgePlacement; state: E
 
 /** The act map: edges below, nodes on top. Purely presentational. */
 export const ExpeditionMap = memo(function ExpeditionMap({
+  seed,
+  act,
   nodes,
   layout,
   mapState,
@@ -92,6 +97,7 @@ export const ExpeditionMap = memo(function ExpeditionMap({
           <MapNodeButton
             key={node.id}
             node={node}
+            terrain={terrainFor(seed, act, node)}
             state={nodeState(mapState, node.id)}
             x={placement.x}
             y={placement.y}
@@ -109,9 +115,9 @@ export const ExpeditionMap = memo(function ExpeditionMap({
 const styles = StyleSheet.create({
   root: { alignSelf: 'center' },
   line: { position: 'absolute' },
-  lineTravelled: { backgroundColor: colors.accent },
-  lineAvailable: { backgroundColor: colors.accentBorder },
+  lineTravelled: { backgroundColor: colors.cardNegative },
+  lineAvailable: { backgroundColor: colors.cardNegative },
   dot: { position: 'absolute', width: DOT_SIZE, height: DOT_SIZE, borderRadius: radii.pill },
-  dotOpen: { backgroundColor: colors.textMuted },
-  dotClosed: { backgroundColor: colors.border },
+  dotOpen: { backgroundColor: colors.onAccent, borderWidth: 0.6, borderColor: colors.cardPaper },
+  dotClosed: { backgroundColor: colors.cardFrameDeep },
 });

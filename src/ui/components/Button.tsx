@@ -12,6 +12,8 @@ import {
 
 import { colors, fontScale, hitSlopFor, radii, sizes, spacing, TOUCH_TARGET, typography } from '../theme';
 
+import { ButtonPlate } from './ButtonPlate';
+
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -114,6 +116,9 @@ export const Button = memo(function Button({
         style,
       ]}
     >
+      {!disabled && (variant === 'primary' || variant === 'secondary') && size !== 'sm' ? (
+        <ButtonPlate variant={variant} large={size === 'lg'} />
+      ) : null}
       {loading ? <ActivityIndicator size="small" color={palette.text} style={styles.spinner} /> : null}
       {!loading && icon !== undefined ? (
         typeof icon === 'string' ? (
@@ -149,7 +154,7 @@ const styles = StyleSheet.create({
   ghost: { borderWidth: 0 },
   fullWidth: { alignSelf: 'stretch' },
   pressed: { transform: [{ scale: 0.98 }] },
-  label: { ...typography.bodyStrong, flexShrink: 1, textAlign: 'center' },
+  label: { ...typography.bodyStrong, fontFamily: 'Journal', flexShrink: 1, textAlign: 'center' },
   loadingLabel: { opacity: 0.8 },
   spinner: { marginRight: spacing.xxs },
   trailing: { marginLeft: spacing.xs },
@@ -163,6 +168,6 @@ const sizeStyles = StyleSheet.create({
 
 const textSizes = StyleSheet.create({
   sm: { fontSize: 14, lineHeight: 18 },
-  md: { fontSize: 16, lineHeight: 20 },
-  lg: { fontSize: 18, lineHeight: 22 },
+  md: { fontSize: 17, lineHeight: 23 },
+  lg: { fontSize: 21, lineHeight: 27 },
 });

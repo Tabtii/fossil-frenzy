@@ -38,6 +38,7 @@ export interface HandCardProps {
   y: number;
   rotate: number;
   order: number;
+  overlap?: number;
   width: number;
   height: number;
   /** Horizontal offset of the card centre from the hand centre (flight start). */
@@ -78,6 +79,7 @@ export const HandCard = memo(function HandCard({
   y,
   rotate,
   order,
+  overlap,
   width,
   height,
   centerOffset,
@@ -248,6 +250,7 @@ export const HandCard = memo(function HandCard({
             def={def}
             upgraded={upgraded}
             size="hand"
+            fanOverlap={selected ? 0 : overlap}
             width={width}
             previewDamage={previewDamage}
             selected={selected}

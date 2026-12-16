@@ -1,3 +1,4 @@
+import { FieldMark } from '@/ui/components/FieldMark';
 import { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -41,9 +42,12 @@ const PileButton = memo(function PileButton({ pile, count, compact, onPress }: P
       style={({ pressed }) => [styles.pile, pressed && styles.pilePressed]}
       testID={`pile-${pile}`}
     >
-      <Text style={styles.pileCount} maxFontSizeMultiplier={fontScale.badge} numberOfLines={1}>
-        {info.icon} {count}
-      </Text>
+      <View style={styles.countRow}>
+        <FieldMark name={pile === 'exhaust' ? 'rest' : pile} size={16} />
+        <Text style={styles.pileCount} maxFontSizeMultiplier={fontScale.badge} numberOfLines={1}>
+          {count}
+        </Text>
+      </View>
       {compact ? null : (
         <Text style={styles.pileLabel} maxFontSizeMultiplier={fontScale.badge} numberOfLines={1}>
           {info.short}
@@ -65,7 +69,7 @@ export const BattleTopBar = memo(function BattleTopBar({ act, floor, nodeType, c
   return (
     <View style={styles.root}>
       <Pressable style={({ pressed }) => [styles.info, pressed && styles.pilePressed]} onPress={onPause} disabled={pauseDisabled} accessibilityRole="button" accessibilityLabel={`Kampfmenü öffnen: ${label}`} accessibilityHint="Pause, Spielregeln oder Rückkehr zum Lager." accessibilityState={{ disabled: pauseDisabled }} testID="battle-menu">
-        <AppText variant="label" numberOfLines={1} maxFontSizeMultiplier={fontScale.badge}>
+        <AppText variant="subheading" tone="accent" numberOfLines={1} maxFontSizeMultiplier={fontScale.badge}>
           {actLabel(act)} ⋮
         </AppText>
         <AppText variant="caption" tone="secondary" numberOfLines={1} maxFontSizeMultiplier={fontScale.badge}>
@@ -92,7 +96,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     minHeight: sizes.touchTarget + spacing.sm,
   },
-  info: { flex: 1, minWidth: 0, minHeight: sizes.touchTarget, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.md, backgroundColor: colors.surfaceRaised },
+  info: { flex: 1, minWidth: 0, minHeight: sizes.touchTarget, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: radii.md, backgroundColor: colors.arenaHud },
   piles: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   pile: {
     minWidth: 48,
@@ -100,13 +104,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
     borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.arenaRim,
+    backgroundColor: colors.arenaHud,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pilePressed: { backgroundColor: colors.surfacePressed },
+  countRow: { flexDirection: 'row', gap: 4, alignItems: 'center' },
   pileCount: { color: colors.text, fontSize: 14, lineHeight: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
   pileLabel: { color: colors.textMuted, fontSize: 10, lineHeight: 13, fontWeight: '700' },
 });

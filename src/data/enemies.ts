@@ -4,7 +4,7 @@ import type { EnemyDef } from '@/engine/types';
 // "Balance-Ziele" in docs/ARCHITECTURE.md and rise act by act:
 //
 //   Akt   normal LP   elite LP   boss LP    normal Schaden/Zug
-//   1     18–30       40–55      90–110     ~5–9
+//   1     27–30       40–55      90–110     ~5–9
 //   2     30–42       60–75      130–150    ~8–12
 //   3     40–55       80–95      170–190    ~10–15
 //   4     50–65       95–110     200–220    ~12–18
@@ -24,10 +24,10 @@ const TRIAS_ENEMIES: EnemyDef[] = [
     emoji: '🦖',
     era: 'trias',
     tier: 'normal',
-    hp: [24, 28],
+    hp: [27, 30],
     moves: [
       { id: 'schnappen', name: 'Schnappen', effects: [{ type: 'attack', amount: 4, hits: 2 }] },
-      { id: 'biss', name: 'Biss', effects: [{ type: 'attack', amount: 8 }] },
+      { id: 'biss', name: 'Biss', effects: [{ type: 'attack', amount: 10 }] },
       {
         id: 'rudelruf',
         name: 'Rudelruf',
@@ -47,9 +47,9 @@ const TRIAS_ENEMIES: EnemyDef[] = [
     emoji: '🐊',
     era: 'trias',
     tier: 'normal',
-    hp: [27, 30],
+    hp: [29, 30],
     moves: [
-      { id: 'rammen', name: 'Rammen', effects: [{ type: 'attack', amount: 8 }] },
+      { id: 'rammen', name: 'Rammen', effects: [{ type: 'attack', amount: 9 }] },
       {
         id: 'panzer',
         name: 'Panzer anlegen',
@@ -76,7 +76,7 @@ const TRIAS_ENEMIES: EnemyDef[] = [
     emoji: '🐊',
     era: 'trias',
     tier: 'normal',
-    hp: [26, 30],
+    hp: [28, 30],
     moves: [
       {
         id: 'fangzaehne',
@@ -99,7 +99,7 @@ const TRIAS_ENEMIES: EnemyDef[] = [
     emoji: '🦅',
     era: 'trias',
     tier: 'normal',
-    hp: [24, 28],
+    hp: [27, 30],
     moves: [
       { id: 'sturzflug', name: 'Sturzflug', effects: [{ type: 'attack', amount: 9 }] },
       { id: 'pickhiebe', name: 'Pickhiebe', effects: [{ type: 'attack', amount: 4, hits: 2 }] },
@@ -168,9 +168,9 @@ const TRIAS_ENEMIES: EnemyDef[] = [
     emoji: '🐊',
     era: 'trias',
     tier: 'boss',
-    hp: [92, 100],
+    hp: [98, 106],
     moves: [
-      { id: 'prankenhiebe', name: 'Prankenhiebe', effects: [{ type: 'attack', amount: 5, hits: 2 }] },
+      { id: 'prankenhiebe', name: 'Prankenhiebe', effects: [{ type: 'attack', amount: 6, hits: 2 }] },
       {
         id: 'knochenplatten',
         name: 'Knochenplatten',
@@ -187,7 +187,7 @@ const TRIAS_ENEMIES: EnemyDef[] = [
           { type: 'status', status: 'weak', amount: 1, target: 'player' },
         ],
       },
-      { id: 'todesbiss', name: 'Todesbiss', effects: [{ type: 'attack', amount: 14 }] },
+      { id: 'todesbiss', name: 'Todesbiss', effects: [{ type: 'attack', amount: 16 }] },
     ],
     pattern: { type: 'cycle' },
     fossilId: 'postosuchus',

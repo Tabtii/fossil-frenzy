@@ -1,7 +1,7 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppText, colors, ERA_LABELS, eraColors, Pill, radii, spacing } from '@/ui';
+import { AppText, colors, FossilArtwork, ERA_LABELS, eraColors, Pill, radii, spacing } from '@/ui';
 
 import type { FossilFind } from '../rewardModel';
 
@@ -18,12 +18,12 @@ export const FossilFindCard = memo(function FossilFindCard({ find }: { find: Fos
       accessibilityLabel={spoken}
       testID={`fossil-find-${fossil.id}`}
     >
-      <Text style={styles.emoji} allowFontScaling={false}>
-        {fossil.emoji}
-      </Text>
+      <View style={styles.emoji}>
+        <FossilArtwork fossilId={fossil.id} emoji={fossil.emoji} />
+      </View>
       <View style={styles.text}>
         <AppText variant="overline" tone="secondary">
-          🦴 Fossilfund
+          Fossilfund
         </AppText>
         <AppText variant="subheading" numberOfLines={2}>
           {fossil.name}
@@ -32,7 +32,7 @@ export const FossilFindCard = memo(function FossilFindCard({ find }: { find: Fos
           {fossil.scientificName}
         </AppText>
         {isNew ? (
-          <Pill label="Neu im Fossilienbuch!" icon="✨" tone="accent" size="sm" style={styles.pill} />
+          <Pill label="Neu im Fossilienbuch!" icon="✦" tone="accent" size="sm" style={styles.pill} />
         ) : (
           <AppText variant="caption" tone="muted">
             Schon im Fossilienbuch
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 4,
   },
   rootNew: { backgroundColor: colors.surfaceRaised, borderColor: colors.accentBorder },
-  emoji: { fontSize: 40, lineHeight: 48, color: colors.text },
+  emoji: { width: 80, height: 80, borderRadius: 40, borderWidth: 2, borderColor: colors.cardFrame, overflow: 'hidden' },
   text: { flex: 1, minWidth: 0, gap: spacing.xxs },
   pill: { marginTop: spacing.xxs },
 });

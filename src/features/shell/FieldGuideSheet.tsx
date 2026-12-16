@@ -4,11 +4,13 @@ import { AppText, BottomSheet, colors, radii, spacing } from '@/ui';
 
 const LESSONS = [
   ['01', 'Lies die Absicht', 'Über dem Gegner siehst du seinen nächsten Zug. Bereite Block vor, wenn ein Angriff droht, und nutze ruhige Züge für deine Strategie.'],
-  ['02', 'Drei Energie. Fünf Karten.', 'Du startest jeden Zug mit 3 Energie und ziehst 5 Karten. Tippe eine Karte für die Vorschau an; nochmal tippen oder nach oben wischen spielt sie aus.'],
+  ['02', 'Drei Energie. Fünf Karten.', 'Im Normalfall hast du 3 Energie und ziehst 5 Karten. Tippe für die Vorschau. Tippe erneut oder wische nach oben, um zu spielen.'],
   ['03', 'Schütze deine Lebenspunkte', 'Block fängt Angriffe ab und verfällt zu Beginn deines nächsten Zugs. Blutung ignoriert Block. Lange auf eine Karte drücken erklärt ihre Effekte.'],
   ['04', 'Baue dein Deck bewusst', 'Nach einem Sieg wählst du eine von drei Karten – oder überspringst die Belohnung. Ein kleines, abgestimmtes Deck zieht seine besten Karten häufiger.'],
   ['05', 'Plane deinen Weg', 'Rastplätze heilen dich oder verbessern eine Karte. Elite-Gegner sind gefährlicher, bieten aber bessere Belohnungen. Ein Boss beendet jedes Zeitalter.'],
-  ['06', 'Jeder Fund bleibt', 'Eine Niederlage beendet die Expedition. Dein Fossilienbuch und entdeckte Karten bleiben erhalten. Zurück zum Lager pausiert nur: Du kannst später weiterspielen.'],
+  ['06', 'Wähle deine erste Spur', 'Jeder Startort tauscht eine deiner zehn Karten aus. Vergleiche die Wege, bevor du dich entscheidest. Die neue Karte bleibt bis zum Ende der Expedition.'],
+  ['07', 'Lies das Gelände', 'Jeder Kampf hat eine eigene Regel. Tippe unter den Kartenstapeln auf den Namen des Geländes. Bosse aktivieren ihre Regel erst, wenn sie einen Zug mit höchstens der Hälfte ihrer LP beginnen.'],
+  ['08', 'Jeder Fund bleibt', 'Eine Niederlage beendet die Expedition. Dein Fossilienbuch und entdeckte Karten bleiben erhalten. Zurück zum Lager pausiert nur: Du kannst später weiterspielen.'],
 ] as const;
 
 export function GuideLessons() {

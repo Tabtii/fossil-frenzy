@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Fossil Frenzy",
+    "name": "Fossil Frenzy Wild",
     "slug": "fossil-frenzy",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "fossilfrenzy",
+    "scheme": "fossilfrenzywild",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0D191A",
     "ios": {
@@ -13,13 +13,19 @@
       "bundleIdentifier": "com.tabtii.fossilfrenzy"
     },
     "android": {
-      "package": "com.tabtii.fossilfrenzy",
+      "package": "com.tabtii.fossilfrenzy.wild",
       "adaptiveIcon": {
         "backgroundColor": "#0D191A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 4,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "output": "single",

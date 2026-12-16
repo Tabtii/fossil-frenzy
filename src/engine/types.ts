@@ -196,6 +196,8 @@ export type CombatEvent =
   | { type: 'defeat' };
 
 export interface CombatState {
+  terrain?: import('./terrain').Terrain;
+  pendingTerrain?: import('./terrain').Terrain;
   player: Combatant;
   enemy: EnemyState;
   drawPile: CardInstance[];

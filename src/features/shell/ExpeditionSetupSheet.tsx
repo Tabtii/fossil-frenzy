@@ -1,3 +1,4 @@
+import { FieldMark } from '@/ui/components/FieldMark';
 import { useEffect, useState } from 'react';
 import { Keyboard, StyleSheet, TextInput, View } from 'react-native';
 
@@ -36,7 +37,7 @@ export function ExpeditionSetupSheet({ mode, onClose, onStart, reducedMotion }: 
       title={mode === 'daily' ? 'Deine Tagesexpedition' : 'Expeditionscode eingeben'}
       reducedMotion={reducedMotion}
       avoidKeyboard={mode === 'code'}
-      footer={<Button label="Expedition starten" icon="🧭" fullWidth onPress={start} testID="expedition-code-start" />}
+      footer={<Button label="Expedition starten" icon={<FieldMark name="compass" ink={colors.onAccent} />} fullWidth onPress={start} testID="expedition-code-start" />}
       testID="expedition-setup"
     >
       {mode === 'daily' ? (
