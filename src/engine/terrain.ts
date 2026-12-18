@@ -32,7 +32,8 @@ export function openTurn(d: CombatState) {
   }
   if (d.terrain === 'ferns') grantBlock(d, COVER);
   if (d.terrain === 'tide') d.energy = d.maxEnergy = d.turn % 2 ? 2 : 4;
-  drawCards(d, d.terrain === 'mist' ? 4 : CARDS_PER_TURN);
+  const handSize = d.terrain === 'mist' ? 4 : CARDS_PER_TURN;
+  drawCards(d, handSize - (d.relics?.includes('fossil') ? 1 : 0));
 }
 
 export function afterCard(d: CombatState, type: 'attack' | 'defense' | 'support') {

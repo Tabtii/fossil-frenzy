@@ -135,7 +135,7 @@ export function playCard(db: ContentDB, state: CombatState, uid: string): Combat
   }
   resolveCardEffects(d, ctx, resolved.effects);
   afterCard(d, def.type);
-  relicCard(d, def.type);
+  relicCard(d, def);
 
   if (resolved.exhaust) d.exhaustPile.push(card);
   else d.discardPile.push(card);

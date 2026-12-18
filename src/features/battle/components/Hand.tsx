@@ -1,3 +1,4 @@
+import { affinityPreview } from '@/engine/affinity';
 import { memo, useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -11,6 +12,7 @@ import { BATTLE_TEXT } from '../strings';
 import { HandCard } from './HandCard';
 
 export interface HandProps {
+  relics?: readonly string[];
   entries: readonly HandEntry[];
   /** Width of the hand row (dp). */
   width: number;
@@ -35,6 +37,7 @@ export interface HandProps {
  * empty parts. Cards only re-render when their own props change.
  */
 export const Hand = memo(function Hand({
+  relics,
   entries,
   width,
   windowHeight,
@@ -86,6 +89,7 @@ export const Hand = memo(function Hand({
             return (
               <HandCard
                 key={entry.uid}
+                affinityMark={affinityPreview(relics, entry.def).mark}
                 uid={entry.uid}
                 def={entry.def}
                 upgraded={entry.upgraded}

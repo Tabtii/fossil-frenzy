@@ -48,6 +48,7 @@ export interface GameCardProps {
   /** Card width in dp; height follows the 5:7 card aspect. */
   width?: number;
   /** Covered portion when fanned out, in dp. */
+  affinityMark?: string;
   fanOverlap?: number;
   /** Engine preview (per-hit damage right now). Replaces the printed number or shows a badge. */
   previewDamage?: number | null;
@@ -358,6 +359,7 @@ export const GameCard = memo(function GameCard({
   upgraded = false,
   size = 'hand',
   width,
+  affinityMark = '',
   fanOverlap = 0,
   previewDamage,
   costOverride,
@@ -390,10 +392,18 @@ export const GameCard = memo(function GameCard({
   const inset = fanned ? Math.min(fanOverlap, cardWidth * 0.53) : 0;
   const interactive = onPress !== undefined || onLongPress !== undefined;
 
+  const [category, accent] = categoryBadge(def, size === 'full');
   const content = (
     <>
       <View style={[s.art, typeTint(def.type)]}>
         <FossilArtwork fossilId={def.fossilId} emoji={def.emoji} emojiStyle={s.emoji} frame={{ width: cardWidth - 2 * spec.border, height: Math.round(metrics.height * spec.artRatio) }} />
+        <View pointerEvents="none" style={[styles.category, { borderLeftColor: accent, maxWidth: cardWidth - inset - 5 },
+          preview.mode === 'badge' && size !== 'full' && { bottom: 17 }]}>
+          <Text allowFontScaling={false} adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1}
+            style={{ color: affinityMark.includes('−') ? colors.danger : accent, fontSize: size === 'full' ? 12 : 9, fontWeight: '900' }}>
+            {affinityMark}{category}
+          </Text>
+        </View>
         {preview.mode === 'badge' ? (
           <View style={[s.previewBadge, { borderColor: trendColor(preview) }]}>
             <Text
@@ -512,7 +522,21 @@ export function gameCardHeight(width: number): number {
   return cardHeightFor(Math.round(width));
 }
 
+function categoryBadge(def: CardDef, full: boolean): [string, string] {
+  const has = (tag: CardDef['tags'][number]) => def.tags.includes(tag);
+  if (has('mammal')) return [has('pack') ? (full ? 'Säuger · Rudel' : 'Säg/Rud') : 'Säuger', '#B4DEFF'];
+  if (has('plant')) return ['Pflanze', '#B7ED8E'];
+  if (has('marine')) return ['Meer', '#72E6E0'];
+  if (has('flyer')) return ['Flieger', '#ECD0FF'];
+  if (has('pack')) return ['Rudel', '#FFBB91'];
+  if (has('herbivore')) return [full ? 'Pflanzenfresser' : 'Weide', '#DCE795'];
+  if (has('carnivore')) return [full ? 'Fleischfresser' : 'Jäger', '#FFAC95'];
+  return ['Basis', '#FFE1A8'];
+}
+
 const styles = StyleSheet.create({
+  category: { position: 'absolute', bottom: 2, left: 2, borderLeftWidth: 2, backgroundColor: '#081712F2',
+    paddingHorizontal: 3, paddingVertical: 1, borderRadius: 3 },
   selected: glow(colors.accent, 14),
   unaffordable: { opacity: opacity.unaffordable },
   disabled: { opacity: opacity.disabled },

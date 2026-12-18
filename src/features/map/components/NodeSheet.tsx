@@ -1,3 +1,4 @@
+import type { DeckId } from '@/engine/expedition';
 import { FieldMark } from '@/ui/components/FieldMark';
 import { FossilArtwork } from '@/ui/components/FossilArtwork';
 import { memo, useState } from 'react';
@@ -15,6 +16,7 @@ import { nodeSheetInfo, type NodeState } from '../mapModel';
 
 export interface NodeSheetProps {
   /** Tapped node; null closes the sheet. */
+  deckId?: DeckId;
   seed: number;
   act: number;
   node: MapNode | null;
@@ -25,7 +27,7 @@ export interface NodeSheetProps {
 }
 
 /** Small confirm sheet: node type, enemy preview for fights and "Betreten". */
-export const NodeSheet = memo(function NodeSheet({ seed, act, node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
+export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
   // Keep the last node visible while the sheet slides closed.
   const [shown, setShown] = useState<{ node: MapNode; state: NodeState } | null>(null);
   if (node !== null && (shown === null || shown.node !== node || shown.state !== state)) {
@@ -33,7 +35,7 @@ export const NodeSheet = memo(function NodeSheet({ seed, act, node, state, onClo
   }
   const info = shown ? nodeSheetInfo(CONTENT, shown.node, shown.state) : null;
   const terrain = shown && terrainFor(seed, act, shown.node);
-  const trail = shown && trailCard(CONTENT, seed, act, shown.node);
+  const trail = shown && trailCard(CONTENT, seed, act, shown.node, deckId);
   const canEnter = shown !== null && shown.state === 'available';
 
   const footer =
@@ -88,7 +90,7 @@ export const NodeSheet = memo(function NodeSheet({ seed, act, node, state, onClo
             </View>
           ) : null}
           {canEnter && (shown?.node.type === 'boss' || shown?.node.type === 'elite') && (
-            <AppText tone="accent">{shown.node.type === 'boss' ? 'Sieg · Wähle 1 von 2 Bossrelikten' : 'Sieg · Ein neues Eliterelikt'}</AppText>
+            <AppText tone="accent">{shown.node.type === 'boss' ? 'Sieg · Wähle ein Bossrelikt' : 'Sieg · Ein neues Eliterelikt'}</AppText>
           )}
           {terrain ? (
             <View style={styles.enemyText} testID="node-terrain">

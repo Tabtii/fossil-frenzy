@@ -179,6 +179,7 @@ export function MapScreen() {
         pick={id => { selectDeck(id, impact); setHard(undefined); setChoosing(false); }} />
       <RelicBook active={run.relics ?? []} seen={relicsSeen} visible={book} reduce={reduceMotion} close={() => setBook(false)} />
       <NodeSheet
+        deckId={run.deckId}
         seed={run.seed}
         act={act}
         node={selectedNode}

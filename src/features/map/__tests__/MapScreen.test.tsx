@@ -97,7 +97,7 @@ describe('map screen', () => {
     await press(r.root, 'map-node-enter');
     expect(run().deckId).toBe('mammal');
     expect(run().screen).toMatchObject({ type: 'combat', combat: { impact: true } });
-    expect(useGameStore.getState().meta.cardsSeen).toContain('fur-ring');
+    expect(useGameStore.getState().meta.cardsSeen).toContain('hide');
     expect(useGameStore.getState().meta.cardsSeen).not.toContain('thorn-wall');
   });
 

@@ -507,7 +507,7 @@ export const useGameStore = create<GameStore>()(
                 progress = markCardsSeen(discoverFossils(progress, starters.map(c => CONTENT.cards[c.defId]!.fossilId), nowIso()), starters.map(c => c.defId));
                 return progress;
               }
-              const trail = trailCard(CONTENT, next.seed, next.act, node);
+              const trail = trailCard(CONTENT, next.seed, next.act, node, next.deckId);
               return trail && next.deck.some((c) => c.defId === trail.card.id)
                 ? discoverCard(progress, trail.card.id)
                 : progress;

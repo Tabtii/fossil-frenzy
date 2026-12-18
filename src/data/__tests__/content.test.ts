@@ -25,12 +25,12 @@ const MAX_NAME_LENGTH = 18;
 /** Cards are rendered small on phones; their names must stay short. */
 const MAX_CARD_NAME_LENGTH = 16;
 const MAX_FACT_LENGTH = 130;
-const CARDS_PER_ERA = 13;
+const CARDS_PER_ERA = 22;
 const ENEMIES_PER_ERA: Record<EnemyTier, number> = { normal: 4, elite: 2, boss: 1 };
 const RARITY_PER_ERA: Record<Exclude<Rarity, 'starter'>, [number, number]> = {
-  common: [5, 5],
-  uncommon: [5, 5],
-  rare: [3, 3],
+  common: [8, 8],
+  uncommon: [8, 8],
+  rare: [6, 6],
 };
 
 /** Inclusive HP bands per act ("Balance-Ziele" in docs/ARCHITECTURE.md). */
@@ -236,7 +236,7 @@ describe('starter deck', () => {
 });
 
 describe('per-era counts', () => {
-  it.each(ERAS)('%s has 13 non-starter cards with the right rarity mix', (era) => {
+  it.each(ERAS)('%s has 22 non-starter cards with the right rarity mix', (era) => {
     const cards = nonStarterCards.filter((c) => c.era === era);
     expect(cards).toHaveLength(CARDS_PER_ERA);
     for (const [rarity, [min, max]] of Object.entries(RARITY_PER_ERA)) {

@@ -1,3 +1,4 @@
+import { relicEnergy } from '@/engine/expedition';
 import { COVER, RIDGE_BLOCK, type Terrain } from '@/engine/terrain';
 import type { CombatState } from '@/engine/types';
 
@@ -28,8 +29,8 @@ export function terrainHint(c: CombatState): string {
   if (c.pendingTerrain) return c.enemy.hp * 2 <= c.enemy.maxHp ? 'Phase 2 ab nächstem Zug' : 'Phase 2 ab 50 % LP';
   switch (c.terrain) {
     case 'ferns': return c.cardsPlayedThisTurn === 0 ? `Verteidigung zuerst entfernt ${COVER} Block` : 'Nächster Zug wieder mit Deckung';
-    case 'tide': return c.turn % 2 ? 'Nächster Zug mit 4 Energie' : 'Nächster Zug mit 2 Energie';
-    case 'mist': return c.cardsPlayedThisTurn === 0 ? 'Ohne Angriff starten → +2 Karten' : 'Nächster Zug mit 4 Karten';
+    case 'tide': return `Nächster Zug mit ${(c.turn % 2 ? 4 : 2) + relicEnergy(c.turn + 1, c.relics)} Energie`;
+    case 'mist': return c.cardsPlayedThisTurn === 0 ? 'Ohne Angriff starten → +2 Karten' : 'Nebel · Weniger Startkarten';
     case 'hunt': return c.attacksPlayedThisTurn >= 2 ? 'Nächster Zug: Gegner +1 Stärke'
       : c.attacksPlayedThisTurn === 1 ? 'Weiterer Angriff stärkt den Gegner' : 'Ab 2 Angriffen wird der Gegner stärker';
     case 'ridge': return c.attacksPlayedThisTurn === 0 ? `Nach dem ersten Angriff +${RIDGE_BLOCK} Gegnerblock` : 'Geröll für diesen Zug ausgelöst';

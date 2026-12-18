@@ -2,6 +2,7 @@ import { describeCard, resolveCard, STATUS_INFO } from '@/engine/describe';
 import type { CardDef, CardEffect, CombatEvent, IntentKind, IntentView, Side, StatusId } from '@/engine/types';
 
 import {
+  CARD_TAG_LABELS,
   CARD_TYPE_LABELS,
   ERA_LABELS,
   INTENT_ICONS,
@@ -159,6 +160,7 @@ export function cardAccessibilityLabel(def: CardDef, upgraded: boolean, options:
     upgraded ? `${def.name}, ${UI_STRINGS.upgraded}` : def.name,
     `Kosten ${cost} ${UI_STRINGS.energy}`,
     `${view.typeLabel}, ${view.rarityLabel}, ${view.eraLabel}`,
+    def.tags.length ? def.tags.map(tag => CARD_TAG_LABELS[tag]).join(', ') : 'Basis',
     view.text.replace(/\.$/, ''),
   ];
   if (options.previewDamage !== null && options.previewDamage !== undefined) {

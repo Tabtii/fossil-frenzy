@@ -1,3 +1,4 @@
+import { affinityPreview } from '@/engine/affinity';
 import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
@@ -129,6 +130,8 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
   const intent = useMemo(() => (combat.phase === 'player' ? getIntent(CONTENT, combat) : null), [combat]);
   const counts = useMemo(() => pileCounts(combat, deck.length), [combat, deck.length]);
   const selected = findHandEntry(entries, controller.selectedUid);
+  const openingRelics = combat.cardsPlayedThisTurn === 0 ? combat.relics : undefined;
+  const effect = selected && affinityPreview(openingRelics, selected.def).text;
   const selectedName = selected ? getCardView(selected.def, selected.upgraded).name : null;
 
   // Arena measurements for the enemy size and the card preview.
@@ -237,10 +240,10 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
             />
             {region ? (
               <Pressable onPress={openEnemySheet} accessibilityRole="button" disabled={locked}
-                accessibilityLabel={`${regions[region].name}. ${terrainHint(combat)}. Regeln anzeigen`}
+                accessibilityLabel={`${regions[region].name}. ${effect || terrainHint(combat)}. Regeln anzeigen`}
                 hitSlop={{bottom: 8}} style={styles.terrain} testID="combat-terrain">
                 <AppText variant="label" tone="accent">{regions[region].name}</AppText>
-                <AppText variant="caption" style={styles.hint}>{combat.impact ? `+1 Stärke in Zug ${4 + 3 * Math.floor((combat.turn - 1) / 3)} · ` : ''}{terrainHint(combat)}</AppText>
+                <AppText variant="caption" style={styles.hint}>{combat.impact ? `+1 Stärke in Zug ${4 + 3 * Math.floor((combat.turn - 1) / 3)} · ` : ''}{effect || terrainHint(combat)}</AppText>
                 <AppText variant="subheading" tone="accent">›</AppText>
               </Pressable>
             ) : null}
@@ -309,6 +312,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
           </View>
 
           <Hand
+            relics={openingRelics}
             entries={entries}
             width={layout.handWidth}
             windowHeight={layout.height}

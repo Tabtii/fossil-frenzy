@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { CONTENT as db } from '@/data';
 import { startCombat, playCard, endTurn } from '../combat';
-import { DECKS, deckIds, drops, RELICS, relicIds, setDeck, type Relic } from '../expedition';
+import { DECKS, deckIds, drops, isRisk, RELICS, relicIds, setDeck, type Relic } from '../expedition';
 import { availableNodes, chooseCardReward, createRun, enterNode, resolveCombat } from '../run';
 import type { CombatState, RunState } from '../types';
 
@@ -34,7 +34,9 @@ describe('expedition loadout', () => {
       for (let i = 0; i < (tier === 'boss' ? 4 : 12); i++) {
         const picks = drops(run, tier);
         expect(picks).toEqual(drops(run, tier));
-        expect(picks).toHaveLength(tier === 'boss' ? 2 : 1);
+        expect(picks.filter(id => !isRisk(id))).toHaveLength(tier === 'boss' ? 2 : 1);
+        expect(isRisk(picks[0]!)).toBe(false);
+        expect(picks.filter(isRisk)).toHaveLength(1);
         for (const id of picks) {
           expect(RELICS[id][2]).toBe(tier);
           expect(run.relics).not.toContain(id);
@@ -52,7 +54,7 @@ describe('expedition loadout', () => {
       screen: { type: 'combat', nodeId: node.id, combat: { ...combat, phase: 'won' } } });
     if (run.screen.type !== 'reward') throw Error('missing reward');
     const options = run.screen.reward.relicChoices!;
-    expect(options).toHaveLength(tier === 'boss' ? 2 : 1);
+    expect(options).toHaveLength(tier === 'boss' ? 3 : 2);
     expect(chooseCardReward(db, run, null, relicIds.find(id => !options.includes(id)))).toBe(run);
     const next = chooseCardReward(db, run, null, options.at(-1));
     expect(next.relics).toEqual([options.at(-1)]);

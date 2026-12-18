@@ -1,0 +1,71 @@
+import type { CardDef, CardEffect, CardTag, Era, Rarity, StatusId } from '@/engine/types';
+
+const hit = (amount: number, hits = 1): CardEffect => ({ type: 'damage', amount, hits });
+const guard = (amount: number): CardEffect => ({ type: 'block', amount });
+const draw = (amount: number): CardEffect => ({ type: 'draw', amount });
+const energy = (amount: number): CardEffect => ({ type: 'energy', amount });
+const heal = (amount: number): CardEffect => ({ type: 'heal', amount });
+const status = (status: StatusId, amount: number): CardEffect =>
+  ({ type: 'status', status, amount, target: status === 'strength' ? 'self' : 'enemy' });
+const ifBleeding = (effect: CardEffect): CardEffect =>
+  ({ type: 'conditional', condition: { kind: 'enemyHasStatus', status: 'bleed' }, then: [effect] });
+const ifGuarded = (effect: CardEffect): CardEffect =>
+  ({ type: 'conditional', condition: { kind: 'playerBlockAtLeast', value: 5 }, then: [effect] });
+const chain = (amount: number): CardEffect =>
+  ({ type: 'damage', amount, scaling: { per: 'cardsPlayedThisTurn', amount: 2, max: 6 } });
+const dive = (amount: number): CardEffect => ({ type: 'damage', amount, pierce: true });
+const first = (effect: CardEffect): CardEffect =>
+  ({ type: 'conditional', condition: { kind: 'firstAttackThisTurn' }, then: [effect] });
+
+function card(era: Era, rarity: Rarity, id: string, name: string, fossilId: string, tag: CardTag,
+  type: CardDef['type'], cost: number, effects: CardEffect[], upgrade: CardEffect[], exhaust = false): CardDef {
+  const tags: CardTag[] = [tag];
+  if (tag === 'pack') {
+    tags.push('carnivore');
+    if (era === 'eiszeit') tags.push('mammal');
+  }
+  return { id, name, fossilId, era, type, cost, tags, rarity, effects, upgrade: { effects: upgrade }, exhaust,
+    emoji: tag === 'plant' ? '🌿' : tag === 'marine' ? '🌊' : tag === 'flyer' ? '🪽' : '🐾' };
+}
+
+export const SPECIALTIES: CardDef[] = [
+  card('trias','rare','thermal','Thermik','eudimorphodon','flyer','support',1,[energy(2),draw(2)],[energy(2),draw(3)],true),
+  card('jura','rare','abyss','Tiefseebiss','liopleurodon','marine','attack',2,[dive(10),ifBleeding(hit(8))],[dive(13),ifBleeding(hit(9))]),
+  card('kreide','rare','ambush','Hinterhalt','velociraptor','pack','attack',2,[hit(5,3),ifBleeding(heal(4))],[hit(6,3),ifBleeding(heal(5))]),
+  card('eiszeit','rare','frost','Frostpanzer','glyptodon','mammal','defense',2,[guard(13),draw(2)],[guard(17),draw(2)]),
+  card('trias','common','reed-cut','Schilfschnitt','equisetites','plant','attack',1,[hit(6)],[hit(9)]),
+  card('trias','common','bark','Borkenschild','dicroidium','plant','defense',1,[guard(5)],[guard(8)]),
+  card('trias','common','flank','Flankenschutz','coelophysis','pack','defense',1,[guard(5),ifBleeding(guard(3))],[guard(7),ifBleeding(guard(4))]),
+  card('trias','uncommon','tide-wall','Wellenbrecher','placodus','marine','defense',1,[guard(4),ifBleeding(draw(1))],[guard(6),ifBleeding(draw(1))]),
+  card('trias','uncommon','updraft','Aufwind','eudimorphodon','flyer','support',1,[draw(2),energy(1)],[draw(3),energy(1)],true),
+  card('trias','uncommon','spores','Sporenwolke','equisetites','plant','support',1,[status('weak',2),draw(1)],[status('weak',2),draw(2)],true),
+  card('trias','rare','canopy','Blätterdach','dicroidium','plant','defense',2,[guard(12),heal(4)],[guard(15),heal(6)],true),
+  card('trias','rare','encircle','Einkreisen','coelophysis','pack','attack',2,[chain(10),status('vulnerable',2)],[chain(13),status('vulnerable',2)]),
+
+  card('jura','common','fin','Flossenhieb','stenopterygius','marine','attack',1,[hit(5)],[hit(8)]),
+  card('jura','common','glide','Gleitflug','archaeopteryx','flyer','defense',1,[guard(5)],[guard(8)]),
+  card('jura','common','tuck','Abtauchen','plesiosaurus','marine','defense',1,[guard(5)],[guard(8)]),
+  card('jura','uncommon','jet','Rückstoß','dactylioceras','marine','attack',1,[hit(3),ifBleeding(energy(1))],[hit(5),ifBleeding(energy(1))]),
+  card('jura','uncommon','seed','Samenflug','ginkgo','plant','attack',1,[hit(5),ifGuarded(hit(5))],[hit(7),ifGuarded(hit(6))]),
+  card('jura','uncommon','bank','Steilkurve','dimorphodon','flyer','defense',1,[guard(4),draw(1)],[guard(6),draw(1)]),
+  card('jura','rare','roots','Tiefwurzeln','ginkgo','plant','attack',2,[{type:'damage',amount:11,scaling:{per:'playerBlock',amount:1,max:12}}],[{type:'damage',amount:14,scaling:{per:'playerBlock',amount:1,max:14}}]),
+  card('jura','rare','swoop','Sturzflug','dimorphodon','flyer','attack',2,[dive(12),first(guard(4))],[dive(16),first(guard(6))]),
+
+  card('kreide','common','wing','Flügelschlag','pteranodon','flyer','attack',1,[dive(6)],[dive(9)]),
+  card('kreide','common','snap','Schnappen','velociraptor','pack','attack',1,[hit(5),status('bleed',1)],[hit(8),status('bleed',1)]),
+  card('kreide','common','wind','Windschatten','quetzalcoatlus','flyer','defense',1,[guard(5),ifGuarded(draw(1))],[guard(7),ifGuarded(draw(1))]),
+  card('kreide','uncommon','chase','Hetzjagd','velociraptor','pack','attack',1,[hit(4),status('bleed',2)],[hit(7),status('bleed',2)]),
+  card('kreide','uncommon','signal','Warnruf','velociraptor','pack','defense',1,[guard(5),draw(1),ifBleeding(heal(1))],[guard(7),draw(1),ifBleeding(heal(2))]),
+  card('kreide','uncommon','gust','Windstoß','pteranodon','flyer','attack',1,[hit(5),first(status('weak',1))],[hit(7),first(status('weak',1))]),
+  card('kreide','rare','bloom','Blütenrausch','archaefructus','plant','support',1,[guard(6),energy(2),draw(2)],[guard(8),energy(2),draw(3)],true),
+  card('kreide','rare','storm','Sturmfront','quetzalcoatlus','flyer','attack',2,[hit(5,3),ifGuarded(energy(1))],[hit(6,3),ifGuarded(energy(1))]),
+
+  card('eiszeit','common','hoof','Huftritt','megaloceros','mammal','attack',1,[hit(5)],[hit(8)]),
+  card('eiszeit','common','hide','Winterfell','ovibos','mammal','defense',1,[guard(5)],[guard(8)]),
+  card('eiszeit','common','pounce','Anspringen','crocuta-spelaea','pack','attack',1,[hit(4),ifBleeding(draw(1))],[hit(7),ifBleeding(draw(1))]),
+  card('eiszeit','uncommon','tusk','Stoßzahn','mammuthus','mammal','attack',2,[hit(10),ifGuarded(hit(5))],[hit(13),ifGuarded(hit(6))]),
+  card('eiszeit','uncommon','winter','Winterruhe','ursus-spelaeus','mammal','support',1,[heal(4),guard(4)],[heal(6),guard(6)],true),
+  card('eiszeit','uncommon','sentinel','Rudelwache','crocuta-spelaea','pack','defense',1,[guard(4),ifBleeding(guard(4))],[guard(5),ifBleeding(guard(6))]),
+  card('eiszeit','rare','avalanche','Lawine','coelodonta','mammal','attack',2,[hit(12),status('weak',2)],[hit(16),status('weak',2)]),
+  card('eiszeit','rare','alpha','Alphatier','crocuta-spelaea','pack','support',1,[status('strength',1),draw(2)],[status('strength',2),draw(2)],true),
+];

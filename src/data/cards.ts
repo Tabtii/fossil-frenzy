@@ -1,3 +1,4 @@
+import { SPECIALTIES } from './specialties';
 import { EXPEDITION_CARDS } from './expeditionCards';
 import type { CardDef } from '@/engine/types';
 
@@ -707,11 +708,11 @@ const EISZEIT_CARDS: CardDef[] = [
     cost: 1,
     tags: ['mammal', 'carnivore', 'pack'],
     effects: [
-      { type: 'damage', amount: 4, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 2, max: 6 } },
+      { type: 'damage', amount: 4, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 1, max: 4 } },
     ],
     upgrade: {
       effects: [
-        { type: 'damage', amount: 6, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 2, max: 8 } },
+        { type: 'damage', amount: 6, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 1, max: 5 } },
       ],
     },
     fossilId: 'crocuta-spelaea',
@@ -846,11 +847,11 @@ const EISZEIT_CARDS: CardDef[] = [
     cost: 1,
     tags: ['mammal', 'herbivore'],
     effects: [
-      { type: 'block', amount: 5, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 2, max: 6 } },
+      { type: 'block', amount: 5, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 1, max: 4 } },
     ],
     upgrade: {
       effects: [
-        { type: 'block', amount: 7, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 3, max: 9 } },
+        { type: 'block', amount: 7, scaling: { per: 'tagInZone', tag: 'mammal', zone: 'hand', amount: 1, max: 5 } },
       ],
     },
     fossilId: 'ovibos',
@@ -900,7 +901,7 @@ const EISZEIT_CARDS: CardDef[] = [
   },
 ];
 
-export const CARDS: CardDef[] = [...STARTER_CARDS, ...TRIAS_CARDS, ...JURA_CARDS, ...KREIDE_CARDS, ...EISZEIT_CARDS, ...EXPEDITION_CARDS];
+export const CARDS: CardDef[] = [...STARTER_CARDS, ...TRIAS_CARDS, ...JURA_CARDS, ...KREIDE_CARDS, ...EISZEIT_CARDS, ...EXPEDITION_CARDS, ...SPECIALTIES];
 
 /** 5× basic attack, 4× basic block, 1× special (card def ids, duplicates intended). */
 export const STARTER_DECK: string[] = [

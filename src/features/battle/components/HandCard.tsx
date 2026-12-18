@@ -30,6 +30,7 @@ import { shouldPlayOnRelease } from '../hand';
 import { BATTLE_TEXT } from '../strings';
 
 export interface HandCardProps {
+  affinityMark?: string;
   uid: string;
   def: CardDef;
   upgraded: boolean;
@@ -72,6 +73,7 @@ const claimResponder = () => true;
  * screen readers use the accessibility actions instead.
  */
 export const HandCard = memo(function HandCard({
+  affinityMark = '',
   uid,
   def,
   upgraded,
@@ -236,7 +238,7 @@ export const HandCard = memo(function HandCard({
         style={[slotStyle, animatedStyle]}
         accessible
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={label + (affinityMark.includes('+') ? ' Reliktvorteil.' : '') + (affinityMark.includes('−') ? ' Reliktnachteil.' : '')}
         accessibilityHint={selected ? BATTLE_TEXT.cardHintPlay : BATTLE_TEXT.cardHintSelect}
         accessibilityState={{ selected, disabled: locked }}
         accessibilityActions={A11Y_ACTIONS}
@@ -247,6 +249,7 @@ export const HandCard = memo(function HandCard({
       >
         <Animated.View entering={entering}>
           <GameCard
+            affinityMark={affinityMark}
             def={def}
             upgraded={upgraded}
             size="hand"

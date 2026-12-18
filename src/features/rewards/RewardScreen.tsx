@@ -47,8 +47,8 @@ export function RewardScreen() {
     <View style={styles.intro}>
       {relicChoices.length > 0 && (
         <>
-          <AppText variant="subheading" tone="accent">{isBoss ? 'Wähle ein Bossrelikt' : 'Eliterelikt gefunden'}</AppText>
-          {relicChoices.map(id => <RelicRow key={id} id={id} selected={id === selected}
+          <AppText variant="subheading" tone="accent">{isBoss ? 'Wähle ein Bossrelikt' : 'Wähle ein Eliterelikt'}</AppText>
+          {relicChoices.map(id => <RelicRow deck={run.deck} key={id} id={id} selected={id === selected}
             pick={relicChoices.length > 1 ? setPicked : undefined} />)}
           <AppText variant="caption" tone="secondary">
             {run.act === 3 && isBoss ? 'Letzter Boss · Dein Fund bleibt im Reliktbuch.' : 'Das markierte Relikt bleibt auch beim Überspringen der Karte.'}

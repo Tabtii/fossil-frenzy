@@ -146,7 +146,7 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
     case 'elite':
     case 'boss': {
       if (node.enemyId === undefined || !db.enemies[node.enemyId]) return run;
-      const trail = trailCard(db, run.seed, run.act, node);
+      const trail = trailCard(db, run.seed, run.act, node, run.deckId);
       const replace = trail && run.visited.length === 0
         ? run.deck.findIndex((c) => c.defId === trail.original.id && !c.upgraded)
         : -1;
@@ -173,7 +173,7 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
     case 'rest':
       return { ...moved, screen: { type: 'rest', nodeId: node.id } };
     case 'dig': {
-      const roll = rollCardChoices(db, eraForAct(run.act), 'normal', run.rngState);
+      const roll = rollCardChoices(db, eraForAct(run.act), 'normal', run.rngState, REWARD_CHOICES, run.deckId);
       return {
         ...moved,
         rngState: roll.state,
@@ -232,12 +232,12 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
   }
 
   const tier = tierOfNode(getNode(run, nodeId));
-  const relicChoices = drops(run, tier);
+  const relicChoices = drops(run, tier, db);
   const maxHpGain = MAX_HP_GAIN[tier];
   const maxHp = run.maxHp + maxHpGain;
   const hp = Math.max(1, Math.min(maxHp, combat.player.hp + maxHpGain));
   const enemy = db.enemies[combat.enemy.defId];
-  const roll = rollCardChoices(db, eraForAct(run.act), tier, run.rngState);
+  const roll = rollCardChoices(db, eraForAct(run.act), tier, run.rngState, REWARD_CHOICES, run.deckId);
 
   return {
     ...run,
@@ -289,7 +289,7 @@ export const DEEP_DIG_COST = 6;
 export function digDeeper(db: ContentDB, run: RunState): RunState {
   const { screen } = run;
   if (screen.type !== 'dig' || screen.deep || run.hp <= DEEP_DIG_COST) return run;
-  const pool = rewardPool(db).filter(card => !screen.choices.includes(card.id));
+  const pool = rewardPool(db, run.deckId).filter(card => !screen.choices.includes(card.id));
   const order = shuffle(deriveSeed(run.rngState, 0x444947), pool);
   const era = eraForAct(run.act);
   const rare = order.value.find(card => card.rarity === 'rare' && card.era === era)

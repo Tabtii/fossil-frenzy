@@ -1,6 +1,8 @@
+import { affinityOf, polarity } from '@/engine/affinity';
+import type { CardInstance } from '@/engine/types';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { CONTENT } from '@/data';
-import { DECKS, deckIds, RELICS, relicIds, type DeckId, type Relic } from '@/engine/expedition';
+import { isRisk, DECKS, deckIds, RELICS, relicIds, type DeckId, type Relic } from '@/engine/expedition';
 import { AppText, BottomSheet, colors } from '@/ui';
 import { FieldMark } from '@/ui/components/FieldMark';
 import { FossilArtwork } from '@/ui/components/FossilArtwork';
@@ -11,7 +13,7 @@ export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins
 }) {
   return (
     <BottomSheet title="Wähle dein Startdeck" visible={visible} onClose={() => pick(active)} reducedMotion={reduce}>
-      <AppText tone="secondary">10 Karten · Wechsel bis zum ersten Kampf möglich. Siege mit {wins.length} von {deckIds.length} Decks im Modus {impact ? 'Einschlag' : 'Normal'}.</AppText>
+      <AppText tone="secondary">10 Karten · Nur Klassisch mischt alle Kategorien. Siege mit {wins.length} von {deckIds.length} Decks im Modus {impact ? 'Einschlag' : 'Normal'}.</AppText>
       <Pressable accessibilityRole="switch" accessibilityState={{ checked: impact }} onPress={toggle}
         testID="impact-mode" style={[styles.row, impact && styles.chosen]}>
         <FieldMark name="boss" ink={impact ? colors.accent : colors.borderStrong} />
@@ -31,7 +33,10 @@ export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins
               <AppText variant="subheading" tone="accent">{d.name}{wins.includes(id) ? ' · ✓ Sieg' : ''}</AppText>
               <AppText variant="caption">{d.hint}</AppText>
               {d.cards.length > 0 && <AppText variant="caption" tone="secondary">
-                {d.cards.map(key => CONTENT.cards[key]?.name).join(' · ')}
+                {[...new Set<string>(d.cards)].map(key => {
+                  const n = d.cards.filter(k => k === key).length;
+                  return (n > 1 ? n + '× ' : '') + CONTENT.cards[key]?.name;
+                }).join(' · ')}
               </AppText>}
             </View>
           </Pressable>
@@ -41,14 +46,24 @@ export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins
   );
 }
 
-export function RelicRow({ id, selected, pick }: { id: Relic; selected?: boolean; pick?: (id: Relic) => void }) {
+export function RelicRow({ id, selected, pick, deck }: { deck?: readonly CardInstance[]; id: Relic; selected?: boolean; pick?: (id: Relic) => void }) {
   const [name, rule, tier] = RELICS[id];
+  const cards = deck && affinityOf(id) ? deck.map(c => CONTENT.cards[c.defId]!).filter(Boolean) : null;
+  const affected = (sign: number) => {
+    const names = cards?.filter(c => polarity(id, c) === sign).map(c => c.name) ?? [];
+    return names.length === 1 ? names[0] : names.length ? `${names.length} Karten · ${[...new Set(names)].join(', ')}` : 'Keine Karten';
+  };
   const content = (
     <>
-      <FieldMark name={tier} size={30} ink={colors.accent} />
+      <FieldMark name={tier} size={30} ink={isRisk(id) ? colors.danger : colors.accent} />
       <View style={styles.text}>
+        {isRisk(id) && <AppText variant="overline" color={colors.danger}>{affinityOf(id) ? 'Typabhängig' : 'Risiko · mit Nachteil'}</AppText>}
         <AppText variant="bodyStrong" tone="accent">{selected ? '✓ ' : ''}{name}</AppText>
         <AppText variant="caption">{rule}</AppText>
+        {cards && <>
+          <AppText variant="caption" tone="accent">+ {affected(1)}</AppText>
+          <AppText variant="caption" color={colors.danger}>− {affected(-1)}</AppText>
+        </>}
       </View>
     </>
   );
@@ -66,7 +81,7 @@ export function RelicBook({ active, seen, visible, close, reduce }: {
     <BottomSheet title={`Reliktbuch · ${seen.length}/${relicIds.length}`} visible={visible} onClose={close} reducedMotion={reduce}>
       <AppText variant="overline" tone="accent">Aktive Relikte · {active.length}</AppText>
       {active.map(id => <RelicRow key={id} id={id} />)}
-      <AppText tone="secondary">Eliten hinterlassen ein Relikt. Beim Boss wählst du eines von zwei. Die Wirkung endet mit der Expedition, der Eintrag bleibt.</AppText>
+      <AppText tone="secondary">Wähle ein Relikt. Eliten bieten eine sichere Option, Bosse zwei. Risiko-Relikte sind freiwillig. Die Wirkung endet mit der Expedition, der Eintrag bleibt.</AppText>
       {previous.length > 0 && <AppText variant="overline" tone="accent">Frühere Funde</AppText>}
       {previous.map(id => <RelicRow key={id} id={id} />)}
       {(['elite', 'boss'] as const).map(tier => {
