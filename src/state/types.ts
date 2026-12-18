@@ -19,6 +19,7 @@ export interface GameStore {
   /** Call when the combat phase is 'won' or 'lost'. */
   resolveCombat: () => void;
   chooseCardReward: (defId: string | null) => void;
+  digDeeper: () => void;
   chooseDig: (defId: string | null) => void;
   chooseRest: (choice: RestChoice) => void;
   startNextAct: () => void;

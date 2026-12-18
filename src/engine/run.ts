@@ -1,9 +1,9 @@
 import { canPlay, endTurn, playCard, startCombat } from './combat';
 import { trailCard } from './run/trail';
 import { terrainFor } from './terrain';
-import { deriveSeed, nextFloat } from './rng';
+import { deriveSeed, nextFloat, shuffle } from './rng';
 import { eraForAct, generateActMap } from './run/map';
-import { MAX_HP_GAIN, rollCardChoices } from './run/rewards';
+import { MAX_HP_GAIN, REWARD_CHOICES, rewardPool, rollCardChoices } from './run/rewards';
 import type {
   CardInstance,
   CombatState,
@@ -271,6 +271,29 @@ export function chooseCardReward(db: ContentDB, run: RunState, defId: string | n
     next = run.act >= ACT_COUNT - 1 ? { type: 'victory' } : { type: 'actComplete', act: run.act };
   }
   return { ...run, ...added, screen: next };
+}
+
+export const DEEP_DIG_COST = 6;
+
+/** Trade the exposed cards for one rare and two other finds. No extra RNG
+ * consumption for later encounters, even after saving and resuming. */
+export function digDeeper(db: ContentDB, run: RunState): RunState {
+  const { screen } = run;
+  if (screen.type !== 'dig' || screen.deep || run.hp <= DEEP_DIG_COST) return run;
+  const pool = rewardPool(db).filter(card => !screen.choices.includes(card.id));
+  const order = shuffle(deriveSeed(run.rngState, 0x444947), pool);
+  const era = eraForAct(run.act);
+  const rare = order.value.find(card => card.rarity === 'rare' && card.era === era)
+    ?? order.value.find(card => card.rarity === 'rare');
+  if (!rare) return run;
+  const others = order.value.filter(card => card.rarity !== 'rare');
+  const picks = [
+    ...others.filter(card => card.era === era),
+    ...others.filter(card => card.era !== era),
+  ].slice(0, REWARD_CHOICES - 1);
+  if (picks.length !== REWARD_CHOICES - 1) return run;
+  const choices = shuffle(order.state, [rare, ...picks].map(card => card.id)).value;
+  return { ...run, hp: run.hp - DEEP_DIG_COST, screen: { ...screen, choices, deep: true } };
 }
 
 export function chooseDig(db: ContentDB, run: RunState, defId: string | null): RunState {

@@ -265,7 +265,7 @@ export type RunScreen =
   | { type: 'combat'; nodeId: string; combat: CombatState }
   | { type: 'reward'; nodeId: string; reward: CardReward }
   | { type: 'rest'; nodeId: string }
-  | { type: 'dig'; nodeId: string; choices: string[] }
+  | { type: 'dig'; nodeId: string; choices: string[]; deep?: boolean }
   | { type: 'actComplete'; act: number }
   | { type: 'victory' }
   | { type: 'defeat'; nodeId: string };

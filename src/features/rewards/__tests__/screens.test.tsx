@@ -7,10 +7,10 @@ import DigRoute from '@/app/run/dig';
 import RestRoute from '@/app/run/rest';
 import RewardRoute from '@/app/run/reward';
 import { CONTENT } from '@/data';
-import { createRun } from '@/engine/run';
+import { createRun, digDeeper, chooseDig, DEEP_DIG_COST } from '@/engine/run';
 import type { CardDef, EnemyDef, RunState } from '@/engine/types';
 import { initialMeta } from '@/state/meta';
-import { useGameStore, waitForHydration } from '@/state/store';
+import { sanitizeRun, useGameStore, waitForHydration } from '@/state/store';
 import { BottomSheet } from '@/ui';
 
 // Render smoke tests for the reward, dig and rest screens.
@@ -185,6 +185,58 @@ describe('reward screen', () => {
 });
 
 describe('dig screen', () => {
+  it('lets the player cancel, then replaces the offer and clears the previous selection', async () => {
+    setRun({ type: 'dig', nodeId: firstNode.id, choices });
+    const r = render(<DigRoute />);
+    const initial = currentRun();
+    await press(r.root, `choice-card-${choices[0]}`);
+    await press(r.root, 'dig-deeper');
+    await press(r.root, 'dig-cancel');
+    expect(currentRun()).toBe(initial);
+    await press(r.root, 'dig-deeper');
+    await press(r.root, 'dig-confirm');
+    const deep = currentRun();
+    expect(deep.hp).toBe(initial.hp - DEEP_DIG_COST);
+    expect(byTestId(r.root, 'choice-take').props.disabled).toBe(true);
+    if (deep.screen.type !== 'dig') throw new Error('left site too early');
+    const rare = deep.screen.choices.find(id => CONTENT.cards[id]?.rarity === 'rare');
+    expect(textOf(r.root)).toContain(CONTENT.cards[rare!]!.name);
+    await press(r.root, `choice-card-${rare}`);
+    await press(r.root, 'choice-take');
+    expect(currentRun().deck.at(-1)?.defId).toBe(rare);
+    expect(currentRun().hp).toBe(deep.hp);
+  });
+
+  it('never spends the final HP or charges twice, including after reload', () => {
+    setRun({ type: 'dig', nodeId: firstNode.id, choices }, { currentNodeId: firstNode.id, hp: DEEP_DIG_COST });
+    const low = currentRun();
+    expect(digDeeper(CONTENT, low)).toBe(low);
+    expect(digDeeper(CONTENT, base)).toBe(base);
+    const start = { ...low, hp: DEEP_DIG_COST + 1 };
+    const deep = digDeeper(CONTENT, start);
+    expect(deep.hp).toBe(1);
+    expect(deep.rngState).toBe(start.rngState);
+    const saved = sanitizeRun(JSON.parse(JSON.stringify({ ...deep, hp: 30 })));
+    if (!saved) throw new Error('invalid saved site');
+    expect(digDeeper(CONTENT, saved)).toBe(saved);
+    expect(chooseDig(CONTENT, saved, choices[0]!)).toBe(saved);
+    expect(chooseDig(CONTENT, deep, null).hp).toBe(1);
+    expect(sanitizeRun({ ...deep, screen: { ...deep.screen, deep: 'yes' } })).toBeNull();
+  });
+
+  it('offers three distinct new cards including one rare for every act and seed tested', () => {
+    for (let act = 0; act < 4; act++) {
+      for (let seed = 0; seed < 32; seed++) {
+        const run: RunState = { ...createRun(CONTENT, seed), act, screen: { type: 'dig', nodeId: firstNode.id, choices } };
+        const { screen } = digDeeper(CONTENT, run);
+        if (screen.type !== 'dig') throw new Error('missing site');
+        expect(screen).toEqual(digDeeper(CONTENT, run).screen);
+        expect(new Set([...choices, ...screen.choices]).size).toBe(6);
+        expect(screen.choices.filter(id => CONTENT.cards[id]?.rarity === 'rare')).toHaveLength(1);
+      }
+    }
+  });
+
   it('takes a card for free', async () => {
     setRun({ type: 'dig', nodeId: firstNode.id, choices });
     const r = render(<DigRoute />);

@@ -1,4 +1,4 @@
-import { BOSS_FLOOR, FLOORS_PER_ACT, MAX_HP_GAIN, REST_HEAL_PERCENT } from '@/engine/run';
+import { DEEP_DIG_COST, BOSS_FLOOR, FLOORS_PER_ACT, MAX_HP_GAIN, REST_HEAL_PERCENT } from '@/engine/run';
 import type { ContentDB, EnemyDef, EnemyTier, MapNode, NodeType } from '@/engine/types';
 
 // Pure view model of the expedition map: node/edge states, German labels and
@@ -35,7 +35,7 @@ export const NODE_INFO: Record<NodeType, NodeTypeInfo> = {
   dig: {
     icon: '⛏️',
     label: 'Ausgrabung',
-    hint: 'Kein Kampf: Lege ein Fossil frei und nimm 1 von 3 Karten mit.',
+    hint: `Wähle gratis 1 von 3 Karten. Für ${DEEP_DIG_COST} LP kannst du alle drei gegen neue Funde tauschen. Einer davon ist selten.`,
   },
   boss: {
     icon: '👑',

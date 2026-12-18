@@ -8,6 +8,7 @@ import { CONTENT } from '@/data';
 import {
   ACT_COUNT,
   chooseCardReward as engineChooseCardReward,
+  digDeeper as engineDigDeeper,
   chooseDig as engineChooseDig,
   chooseRest as engineChooseRest,
   createRun,
@@ -211,7 +212,8 @@ function isScreen(value: unknown, db: ContentDB, nodeIds: Set<string>): value is
     case 'combat':
       return hasNode && isCombat(value.combat, db);
     case 'dig':
-      return hasNode && isCardChoices(value.choices, db);
+      return hasNode && isCardChoices(value.choices, db) &&
+        (value.deep === undefined || typeof value.deep === 'boolean');
     case 'reward': {
       const { reward } = value;
       return (
@@ -513,6 +515,8 @@ export const useGameStore = create<GameStore>()(
             (run) => engineChooseCardReward(CONTENT, run, defId),
             (meta) => (defId === null ? meta : discoverCard(meta, defId)),
           ),
+
+        digDeeper: () => applyRun('digDeeper', (run) => engineDigDeeper(CONTENT, run)),
 
         chooseDig: (defId) =>
           applyRun(

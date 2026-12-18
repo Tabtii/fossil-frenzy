@@ -26,6 +26,7 @@ export type GameActions = Pick<
   | 'endTurn'
   | 'resolveCombat'
   | 'chooseCardReward'
+  | 'digDeeper'
   | 'chooseDig'
   | 'chooseRest'
   | 'startNextAct'
@@ -61,6 +62,7 @@ export function selectActions(state: GameStore): GameActions {
     endTurn: state.endTurn,
     resolveCombat: state.resolveCombat,
     chooseCardReward: state.chooseCardReward,
+    digDeeper: state.digDeeper,
     chooseDig: state.chooseDig,
     chooseRest: state.chooseRest,
     startNextAct: state.startNextAct,
