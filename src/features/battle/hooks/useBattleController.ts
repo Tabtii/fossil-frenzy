@@ -78,6 +78,7 @@ export interface BattleController {
   deselect: () => void;
   /** Plays a hand card (or rejects it with shake, haptics and a hint). */
   tryPlay: (uid: string, offsetX?: number) => void;
+  callCompanion: (name: string) => void;
   playSelected: () => void;
   endTurn: () => void;
   finishFlight: (id: number) => void;
@@ -238,6 +239,18 @@ export function useBattleController({ combat, frozen, enemyDef, reduceMotion }: 
     [actions, applyFeedback, reject, setSelection, takeId, timings],
   );
 
+  const callCompanion = useCallback((name: string) => {
+    const before = liveCombat();
+    if (stageRef.current !== 'player' || !before || before.phase !== 'player') return;
+    actions.callCompanion();
+    const after = liveCombat();
+    if (!after || after === before) return;
+    setSelection(null);
+    const feedback = planActionFeedback(after.events);
+    applyFeedback(after.events, feedback, 'card', name);
+    setLogLine(name);
+  }, [actions, applyFeedback, setSelection]);
+
   const playSelected = useCallback(() => {
     const uid = selectedRef.current;
     if (uid !== null) tryPlay(uid);
@@ -324,6 +337,7 @@ export function useBattleController({ combat, frozen, enemyDef, reduceMotion }: 
     selectCard,
     deselect,
     tryPlay,
+    callCompanion,
     playSelected,
     endTurn,
     finishFlight,

@@ -1,3 +1,4 @@
+import { callCompanion, maxBond } from './companions';
 import { validEvolution } from './evolution';
 import { drops, isNeutral, type Relic } from './expedition';
 import { canPlay, endTurn, playCard, startCombat } from './combat';
@@ -200,6 +201,12 @@ function withCombat(
   };
 }
 
+export function runCallCompanion(run: RunState): RunState {
+  if (!run.companion || run.screen.type !== 'combat') return run;
+  const combat = callCompanion(run.screen.combat, run.companion);
+  return combat === run.screen.combat ? run : withCombat(run, run.screen, combat, 0);
+}
+
 /** Play a card in the active combat (no-op outside combat). */
 export function runPlayCard(db: ContentDB, run: RunState, uid: string): RunState {
   const { screen } = run;
@@ -232,6 +239,7 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
   const tier = tierOfNode(getNode(run, nodeId));
   const relicChoices = drops(run, tier, db);
   const maxHpGain = MAX_HP_GAIN[tier];
+  const bondGained = run.companion && combat.companionUsed && run.companion.bond < maxBond;
   const amberGain = ({normal:10, elite:18, boss:25})[tier] + (hazard(combat.terrain) ? 6 : 0);
   const hatched = run.egg?.wins === 1 ? run.egg.id : undefined;
   const maxHp = run.maxHp + maxHpGain;
@@ -244,6 +252,7 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
     rngState: roll.state,
     hp,
     maxHp,
+    ...(bondGained && run.companion ? { companion: { ...run.companion, bond: run.companion.bond + 1 } } : {}),
     amber: (run.amber ?? 0) + amberGain,
     ...(run.egg ? {egg: hatched ? undefined : {...run.egg, wins: run.egg.wins - 1}} : {}),
     ...(hatched ? addCard(run, hatched) : {}),
@@ -251,6 +260,7 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
       type: 'reward',
       nodeId,
       reward: {
+        ...(bondGained ? { bondGained: true } : {}),
         amberGain,
         ...(hatched ? {hatched} : {}),
         ...(relicChoices.length ? { relicChoices } : {}),

@@ -685,3 +685,23 @@ it('restores spent amber, purchases and incubation while accepting pre-trader sa
   expect(invalid?.egg).toBeUndefined();
   expect(invalid?.amber).toBeUndefined();
 });
+
+it('preserves used calls when resuming combat and supports earlier saves', () => {
+  store().newRun(10);
+  expect(sanitizeRun(requireRun())?.companion).toBeUndefined();
+  store().recruit('taro');
+  enterFirstNode();
+  store().callCompanion();
+  const saved = JSON.parse(JSON.stringify(requireRun()));
+  const restored = sanitizeRun(saved);
+  expect(restored).toMatchObject({
+    companion: { id: 'taro', bond: 0 },
+    screen: { combat: { companionUsed: true } },
+  });
+  useGameStore.setState({ run: restored });
+  store().callCompanion();
+  expect(requireRun()).toBe(restored);
+  expect(sanitizeRun({ ...saved, companion: { id: 'unknown', bond: 900 } })?.companion).toBeUndefined();
+  saved.screen.combat.companionUsed = 'no';
+  expect(sanitizeRun(saved)).toBeNull();
+});

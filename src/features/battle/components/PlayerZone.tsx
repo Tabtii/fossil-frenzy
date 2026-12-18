@@ -29,6 +29,7 @@ import type { FxToken } from '../hooks/useBattleController';
 import { BATTLE_TEXT } from '../strings';
 
 export interface PlayerZoneProps {
+  companion?: React.ReactNode;
   player: Combatant;
   energy: number;
   maxEnergy: number;
@@ -47,6 +48,7 @@ const NEVER = ReduceMotion.Never;
 
 /** Player status in the middle of the screen: energy, HP with block, statuses. */
 export const PlayerZone = memo(function PlayerZone({
+  companion,
   player,
   energy,
   maxEnergy,
@@ -113,6 +115,7 @@ export const PlayerZone = memo(function PlayerZone({
         </View>
         <FloatingNumbers items={numbers} onDone={onNumberDone} size="md" rise={44} reducedMotion={reducedMotion} />
       </View>
+      {companion}
     </Animated.View>
   );
 });

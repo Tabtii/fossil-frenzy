@@ -15,6 +15,8 @@ export interface GameStore {
   abandonRun: () => void;
 
   visit: (choice: import('@/engine/sites').Visit) => void;
+  recruit: (id?: import('@/engine/companions').CompanionId) => void;
+  callCompanion: () => void;
   selectDeck: (id: DeckId, impact?: boolean) => void;
   enterNode: (nodeId: string) => void;
   playCard: (uid: string) => void;

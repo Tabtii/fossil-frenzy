@@ -1,3 +1,4 @@
+import { companionIds, maxBond, recruit } from '@/engine/companions';
 import { validEvolution } from '@/engine/evolution';
 import { deckIds, setDeck, validRelics } from '@/engine/expedition';
 import { services, visitSite } from '@/engine/sites';
@@ -22,6 +23,7 @@ import {
   mapSeed,
   resolveCombat as engineResolveCombat,
   runEndTurn,
+  runCallCompanion,
   runPlayCard,
   startNextAct as engineStartNextAct,
 } from '@/engine/run';
@@ -171,6 +173,7 @@ function isCombat(value: unknown, db: ContentDB): value is CombatState {
   }
   if (value.impact !== undefined && typeof value.impact !== 'boolean') return false;
   if (value.relics !== undefined && !validRelics(value.relics)) return false;
+  if (value.companionUsed !== undefined && typeof value.companionUsed !== 'boolean') return false;
   if (value.clawUsed !== undefined && typeof value.clawUsed !== 'boolean') return false;
   if (value.terrain && value.pendingTerrain) return false;
   const { enemy } = value;
@@ -228,6 +231,7 @@ function isScreen(value: unknown, db: ContentDB, nodeIds: Set<string>): value is
       return (
         hasNode &&
         isRecord(reward) &&
+        (reward.bondGained === undefined || typeof reward.bondGained === 'boolean') &&
         (reward.amberGain === undefined || isNatural(reward.amberGain)) &&
         (reward.hatched === undefined || (typeof reward.hatched === 'string' && hasContent(db.cards, reward.hatched))) &&
         (reward.relicChoices === undefined || validRelics(reward.relicChoices)) &&
@@ -269,6 +273,10 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
   if (!isNatural(act) || act >= ACT_COUNT) return null;
   if (!isNatural(hp) || !isNatural(maxHp) || maxHp <= 0 || hp > maxHp) return null;
   if (raw.relics !== undefined && !validRelics(raw.relics)) return null;
+  const pet = raw.companion;
+  const petId = isRecord(pet) && companionIds.find(id => id === pet.id);
+  const companion = petId && isRecord(pet) && isNatural(pet.bond) && pet.bond <= maxBond
+    ? { id: petId, bond: pet.bond } : undefined;
   const deckId = raw.deckId === 'pack' ? 'classic' : deckIds.find(id => id === raw.deckId);
   if (!isMap(map, db) || !isStringArray(visited) || !isCardList(deck, db)) return null;
   const nodeIds = new Set(map.map((node) => node.id));
@@ -302,6 +310,7 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
     ? [...new Set(raw.newFossils.filter((id) => hasContent(db.fossils, id)))]
     : undefined;
   return {
+    ...(companion ? { companion } : {}),
     ...(isNatural(raw.amber) && Number.isSafeInteger(raw.amber) ? {amber:raw.amber} : {}),
     ...(isStringArray(raw.bought) ? {bought: services.filter(k => (raw.bought as string[]).includes(k))} : {}),
     ...(isRecord(raw.egg) && typeof raw.egg.id === 'string' && hasContent(db.cards,raw.egg.id) &&
@@ -503,6 +512,9 @@ export const useGameStore = create<GameStore>()(
           if (!ready('abandonRun')) return;
           if (get().run !== null) set({ run: null });
         },
+
+        recruit: id => applyRun('recruit', run => recruit(run, id)),
+        callCompanion: () => applyRun('callCompanion', runCallCompanion),
 
         selectDeck: (id, impact) => applyRun('selectDeck', run => setDeck(CONTENT, run, id, impact)),
 

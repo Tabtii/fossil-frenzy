@@ -203,6 +203,7 @@ export type CombatEvent =
   | { type: 'defeat' };
 
 export interface CombatState {
+  companionUsed?: boolean;
   packDiscount?: number;
   riposte?: number;
   impact?: boolean;
@@ -264,6 +265,7 @@ export interface MapNode {
 }
 
 export interface CardReward {
+  bondGained?: boolean;
   amberGain?: number;
   hatched?: string;
   relicChoices?: Relic[];
@@ -295,6 +297,7 @@ export interface RunStats {
 }
 
 export interface RunState {
+  companion?: import('./companions').Companion;
   amber?: number;
   bought?: import('./sites').Service[];
   egg?: import('./sites').Egg;

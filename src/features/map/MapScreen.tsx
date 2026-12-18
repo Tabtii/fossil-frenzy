@@ -1,3 +1,4 @@
+import { TravelCompanion } from '@/features/Companion';
 import { currentSite, sites } from '@/engine/sites';
 import { SiteSheet } from './components/SiteSheet';
 import { DECKS } from '@/engine/expedition';
@@ -139,6 +140,7 @@ export function MapScreen() {
       }
       footer={
         <View style={[styles.footer, { paddingHorizontal: gutter }]}>
+          <TravelCompanion pet={run.companion} start={start} reduce={reduceMotion} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {!start && (site ? <Pressable accessibilityRole="button" onPress={()=>setVisit(true)} testID="open-site"
               style={[styles.kit,{borderColor:colors.accent,backgroundColor:colors.accentSoft}]}>

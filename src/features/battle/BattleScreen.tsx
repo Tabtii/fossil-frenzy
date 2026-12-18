@@ -1,3 +1,4 @@
+import { BattleCompanion } from '@/features/Companion';
 import { affinityPreview } from '@/engine/affinity';
 import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useMemo, useState } from 'react';
@@ -125,6 +126,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
   const act = useGameStore(selectAct);
   const deck = useGameStore(selectDeck);
   const node = useCurrentNode();
+  const pet = useGameStore(state => state.run?.companion);
   const region = combat.terrain ?? combat.pendingTerrain;
   const trait = bossTrait(combat.enemy.defId);
 
@@ -280,6 +282,8 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
               onTargetLayout={onTargetLayout}
             />
             <PlayerZone
+              companion={pet && <BattleCompanion pet={pet} combat={combat} locked={locked}
+                call={controller.callCompanion} reduce={reduce} />}
               player={combat.player}
               energy={combat.energy}
               maxEnergy={combat.maxEnergy}

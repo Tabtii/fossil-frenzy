@@ -13,7 +13,8 @@ const LESSONS = [
   ['08', 'Relikte bergen', 'Wähle ein Relikt. Eliten bieten eine sichere Option, Bosse zwei. Risiko-Relikte haben einen Nachteil und sind nie vorausgewählt. Auch wenn du die Karte überspringst, erhältst du das markierte Relikt. Das Reliktbuch auf der Karte zeigt deine Funde.'],
   ['09', 'Bernstein und Fundorte', 'Nach Etage 2 und 4 kannst du den Fundort über die goldene Schaltfläche auf der Karte besuchen. Auf Etage 3 handelt ein Händler mit Karten und Relikten oder entfernt eine Karte. Du startest mit 12 Bernstein. Siege bringen 10, Eliten 18 und Bosse 25. Rote Naturgefahren bringen 6 extra.'],
   ['10', 'Meistere jedes Deck', 'Siege zählen pro Deck getrennt für Normal und Einschlag. Bei Einschlag gewinnt der Gegner in Zug 4, 7, 10 und danach alle drei Züge erneut 1 Stärke.'],
-  ['11', 'Jeder Fund bleibt', 'Eine Niederlage beendet die Expedition. Dein Fossilienbuch und entdeckte Karten bleiben erhalten. Zurück zum Lager pausiert nur: Du kannst später weiterspielen.'],
+  ['11', 'Ruf deinen Begleiter', 'Wähle vor dem ersten Schritt ein Jungtier auf der Karte. Tippe im Kampf neben deinen LP auf sein Bild. Du kannst es einmal pro Kampf rufen. Jeder Sieg mit Einsatz stärkt eure Bindung. Nach 3 und 7 gemeinsamen Siegen wächst dein Begleiter. Die Bindung gilt für diese Expedition.'],
+  ['12', 'Jeder Fund bleibt', 'Eine Niederlage beendet die Expedition. Dein Fossilienbuch und entdeckte Karten bleiben erhalten. Zurück zum Lager pausiert nur: Du kannst später weiterspielen.'],
 ] as const;
 
 export function GuideLessons() {
