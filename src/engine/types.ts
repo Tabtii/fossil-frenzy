@@ -50,6 +50,8 @@ export type Condition =
   | { kind: 'chance'; percent: number };
 
 export type CardEffect =
+  | { type: 'packDiscount' }
+  | { type: 'riposte'; amount: number }
   | { type: 'damage'; amount: number; hits?: number; pierce?: boolean; scaling?: Scaling }
   | { type: 'block'; amount: number; scaling?: Scaling }
   | { type: 'heal'; amount: number }
@@ -61,6 +63,7 @@ export type CardEffect =
   | { type: 'conditional'; condition: Condition; then: CardEffect[]; else?: CardEffect[] };
 
 export interface CardDef {
+  scene?: string;
   id: string;
   name: string;
   emoji: string;
@@ -155,7 +158,10 @@ export interface ContentDB {
 // Combat
 // ---------------------------------------------------------------------------
 
+export type Evolution = 'force' | 'instinct';
+
 export interface CardInstance {
+  evolution?: Evolution;
   /** Unique per run, e.g. "c12". Effects always key off `defId`. */
   uid: string;
   defId: string;
@@ -197,6 +203,8 @@ export type CombatEvent =
   | { type: 'defeat' };
 
 export interface CombatState {
+  packDiscount?: number;
+  riposte?: number;
   impact?: boolean;
   relics?: Relic[];
   clawUsed?: boolean;
@@ -305,7 +313,7 @@ export interface RunState {
   newFossils?: string[];
 }
 
-export type RestChoice = { type: 'heal' } | { type: 'upgrade'; uid: string };
+export type RestChoice = { type: 'heal' } | { type: 'upgrade'; uid: string; evolution?: Evolution };
 
 // ---------------------------------------------------------------------------
 // Meta progression (persisted across runs)

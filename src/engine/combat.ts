@@ -1,3 +1,5 @@
+import { bossBonus, bossGuard, crackGuard } from './bosses';
+import { instanceDef } from './evolution';
 import { relicTurn, relicCard, type Relic } from './expedition';
 import { chooseOpeningMove, findMove } from './combat/ai';
 import { addStatus, computeHitDamage, decrementStatus, statusOf } from './combat/damage';
@@ -85,6 +87,7 @@ export function startCombat(db: ContentDB, input: StartCombatInput): CombatState
   if (input.impact) state.impact = true;
   if (input.relics?.length) state.relics = [...input.relics];
   openTurn(state);
+  bossGuard(state);
   relicTurn(state);
   return state;
 }
@@ -93,14 +96,14 @@ export function canPlay(db: ContentDB, state: CombatState, uid: string): PlayChe
   if (state.phase !== 'player') return { ok: false, reason: 'combatOver' };
   const card = state.hand.find((c) => c.uid === uid);
   if (!card) return { ok: false, reason: 'notInHand' };
-  const { cost } = resolveCard(getCardDef(db, card.defId), card.upgraded);
+  const cost = cardCost(db, card, state);
   if (cost > state.energy) return { ok: false, reason: 'notEnoughEnergy' };
   return { ok: true };
 }
 
 /** Energy cost of a card instance (upgrade applied). */
-export function cardCost(db: ContentDB, card: CardInstance): number {
-  return resolveCard(getCardDef(db, card.defId), card.upgraded).cost;
+export function cardCost(db: ContentDB, card: CardInstance, state?: CombatState): number {
+  return resolveCard(instanceDef(db, card, state) ?? getCardDef(db, card.defId), card.upgraded).cost;
 }
 
 /** Returns the state unchanged (with empty events) when the card cannot be played. */
@@ -111,7 +114,7 @@ export function playCard(db: ContentDB, state: CombatState, uid: string): Combat
   const index = d.hand.findIndex((c) => c.uid === uid);
   const card = d.hand[index];
   if (!card) return rejectAction(state);
-  const def = getCardDef(db, card.defId);
+  const def = instanceDef(db, card, state) ?? getCardDef(db, card.defId);
   const resolved = resolveCard(def, card.upgraded);
 
   // The card leaves the hand first and stays "in play" (in no pile) while its
@@ -121,6 +124,7 @@ export function playCard(db: ContentDB, state: CombatState, uid: string): Combat
   // total card count stays constant).
   d.hand.splice(index, 1);
   d.energy -= resolved.cost;
+  if (def.tags.includes('pack')) delete d.packDiscount;
   const ctx: PlayContext = {
     db,
     firstAttack: d.attacksPlayedThisTurn === 0,
@@ -133,6 +137,7 @@ export function playCard(db: ContentDB, state: CombatState, uid: string): Combat
   if (d.terrain === 'ferns' && d.cardsPlayedThisTurn === 1 && def.type === 'defense') {
     d.enemy.block = Math.max(0, d.enemy.block - COVER);
   }
+  crackGuard(d, def.type);
   resolveCardEffects(d, ctx, resolved.effects);
   afterCard(d, def.type);
   relicCard(d, def);
@@ -156,6 +161,8 @@ export function endTurn(db: ContentDB, state: CombatState): CombatState {
 
   // 2. Enemy turn.
   runEnemyTurn(db, d);
+  delete d.packDiscount;
+  delete d.riposte;
   if (d.phase !== 'player') return d;
 
   // 3. Next player turn.
@@ -167,6 +174,7 @@ export function endTurn(db: ContentDB, state: CombatState): CombatState {
   d.energy = d.maxEnergy;
   closeRound(d);
   openTurn(d);
+  bossGuard(d);
   relicTurn(d);
   d.cardsPlayedThisTurn = 0;
   d.attacksPlayedThisTurn = 0;
@@ -204,7 +212,7 @@ export function getIntent(db: ContentDB, state: CombatState): IntentView {
       case 'attack':
         kinds.add('attack');
         if (damage === undefined) {
-          damage = computeHitDamage(effect.amount, enemyStatuses, selfHit ? enemyStatuses : playerStatuses);
+          damage = computeHitDamage(effect.amount + bossBonus(state), enemyStatuses, selfHit ? enemyStatuses : playerStatuses);
           hits = effect.hits ?? 1;
         }
         break;
@@ -242,6 +250,6 @@ export function getIntent(db: ContentDB, state: CombatState): IntentView {
 export function previewDamage(db: ContentDB, state: CombatState, uid: string): number | null {
   const card = state.hand.find((c) => c.uid === uid);
   if (!card) return null;
-  const { effects } = resolveCard(getCardDef(db, card.defId), card.upgraded);
+  const { effects } = resolveCard(instanceDef(db, card, state) ?? getCardDef(db, card.defId), card.upgraded);
   return previewCardDamage(db, state, card, effects);
 }

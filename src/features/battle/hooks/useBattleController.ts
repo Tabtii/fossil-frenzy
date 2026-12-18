@@ -1,3 +1,4 @@
+import { instanceDef } from '@/engine/evolution';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
@@ -227,7 +228,7 @@ export function useBattleController({ combat, frozen, enemyDef, reduceMotion }: 
       setSelection(null);
       if (!after || after === before) return;
 
-      const def = card ? CONTENT.cards[card.defId] : undefined;
+      const def = card ? instanceDef(CONTENT, card, before) : undefined;
       const feedback = planActionFeedback(after.events);
       if (def && card && timings.flight > 0) {
         setFlight({ id: takeId(), def, upgraded: card.upgraded, offsetX, towardEnemy: feedback.targetsEnemy });

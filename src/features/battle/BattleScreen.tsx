@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 
+import { bossHint, bossTrait } from '@/engine/bosses';
 import { regions, terrainHint } from '@/features/terrain';
 import { CONTENT } from '@/data';
 import { STATUS_INFO } from '@/engine/describe';
@@ -125,6 +126,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
   const deck = useGameStore(selectDeck);
   const node = useCurrentNode();
   const region = combat.terrain ?? combat.pendingTerrain;
+  const trait = bossTrait(combat.enemy.defId);
 
   const entries = useMemo(() => buildHandEntries(CONTENT, combat), [combat]);
   const intent = useMemo(() => (combat.phase === 'player' ? getIntent(CONTENT, combat) : null), [combat]);
@@ -247,6 +249,14 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
                 <AppText variant="subheading" tone="accent">›</AppText>
               </Pressable>
             ) : null}
+            {trait && (
+              <Pressable onPress={openEnemySheet} disabled={locked} accessibilityRole="button"
+                testID="boss-rule" style={styles.terrain}>
+                <AppText variant="label" tone="accent">{trait.name}</AppText>
+                <AppText variant="caption" style={styles.hint}>{bossHint(combat)}</AppText>
+                <AppText tone="accent">›</AppText>
+              </Pressable>
+            )}
           </View>
 
           <View style={arenaStyle} onLayout={onArenaLayout} pointerEvents="box-none">

@@ -1,3 +1,4 @@
+import { instanceDef } from '@/engine/evolution';
 import { previewDamage } from '@/engine/combat';
 import { resolveCard } from '@/engine/describe';
 import type { CardDef, CombatState, ContentDB } from '@/engine/types';
@@ -20,7 +21,7 @@ export interface HandEntry {
 export function buildHandEntries(db: ContentDB, combat: CombatState): HandEntry[] {
   const entries: HandEntry[] = [];
   for (const card of combat.hand) {
-    const def = db.cards[card.defId];
+    const def = instanceDef(db, card, combat);
     if (!def) continue;
     const cost = resolveCard(def, card.upgraded).cost;
     entries.push({

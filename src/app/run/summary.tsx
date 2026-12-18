@@ -1,3 +1,4 @@
+import { instanceDef } from '@/engine/evolution';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
@@ -83,7 +84,7 @@ export default function SummaryScreen() {
   const stats = summaryStats(run.stats);
   const newFinds = runFossilFinds(CONTENT, run, meta.fossils).filter((find) => find.isNew);
   const book = fossilProgress(meta.fossils, CONTENT);
-  const detailDef = detail ? (CONTENT.cards[detail.defId] ?? null) : null;
+  const detailDef = detail ? (instanceDef(CONTENT, detail) ?? null) : null;
 
   return (
     <Screen

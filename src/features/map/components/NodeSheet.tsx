@@ -1,3 +1,4 @@
+import { bossTrait } from '@/engine/bosses';
 import type { DeckId } from '@/engine/expedition';
 import { FieldMark } from '@/ui/components/FieldMark';
 import { FossilArtwork } from '@/ui/components/FossilArtwork';
@@ -34,6 +35,7 @@ export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, stat
     setShown({ node, state });
   }
   const info = shown ? nodeSheetInfo(CONTENT, shown.node, shown.state) : null;
+  const trait = bossTrait(shown?.node.enemyId);
   const terrain = shown && terrainFor(seed, act, shown.node);
   const trail = shown && trailCard(CONTENT, seed, act, shown.node, deckId);
   const canEnter = shown !== null && shown.state === 'available';
@@ -91,6 +93,12 @@ export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, stat
           ) : null}
           {canEnter && (shown?.node.type === 'boss' || shown?.node.type === 'elite') && (
             <AppText tone="accent">{shown.node.type === 'boss' ? 'Sieg · Wähle ein Bossrelikt' : 'Sieg · Ein neues Eliterelikt'}</AppText>
+          )}
+          {trait && (
+            <View style={styles.enemyText} testID="node-trait">
+              <AppText variant="bodyStrong" tone="accent">{trait.name} · ab Zug 1</AppText>
+              <AppText>{trait.rule}</AppText>
+            </View>
           )}
           {terrain ? (
             <View style={styles.enemyText} testID="node-terrain">

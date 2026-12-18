@@ -134,6 +134,12 @@ export function resolveCardEffects(d: Draft, ctx: PlayContext, effects: readonly
         d.events.push({ type: 'status', target, status: effect.status, amount: effect.amount });
         break;
       }
+      case 'packDiscount':
+        d.packDiscount = (d.packDiscount ?? 0) + 1;
+        break;
+      case 'riposte':
+        d.riposte = (d.riposte ?? 0) + effect.amount;
+        break;
       case 'execute':
         d.enemy.hp = 0;
         d.events.push({ type: 'execute' });

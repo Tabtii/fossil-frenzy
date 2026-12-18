@@ -1,3 +1,4 @@
+import { validEvolution } from './evolution';
 import { drops, isNeutral, type Relic } from './expedition';
 import { canPlay, endTurn, playCard, startCombat } from './combat';
 import { trailCard } from './run/trail';
@@ -337,10 +338,12 @@ export function chooseRest(db: ContentDB, run: RunState, choice: RestChoice): Ru
   if (choice.type === 'upgrade') {
     const target = run.deck.find((card) => card.uid === choice.uid);
     if (!target || target.upgraded) return run;
+    const { evolution } = choice;
+    if (evolution !== undefined && !validEvolution(target.defId, evolution)) return run;
     return {
       ...run,
       ...done,
-      deck: run.deck.map((card) => (card.uid === choice.uid ? { ...card, upgraded: true } : card)),
+      deck: run.deck.map((card) => (card.uid === choice.uid ? { ...card, upgraded: true, ...(evolution ? { evolution } : {}) } : card)),
     };
   }
   return run;

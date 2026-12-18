@@ -1,3 +1,4 @@
+import { instanceDef } from '@/engine/evolution';
 import { resolveCard } from '@/engine/describe';
 import type { CardInstance, CardTag, CardType, ContentDB } from '@/engine/types';
 
@@ -10,7 +11,7 @@ export function analyzeDeck(db: ContentDB, deck: readonly CardInstance[]) {
   let size = 0;
   let upgraded = 0;
   for (const card of deck) {
-    const def = db.cards[card.defId];
+    const def = instanceDef(db, card);
     if (!def) continue;
     const cost = resolveCard(def, card.upgraded).cost;
     curve[Math.min(4, Math.max(0, cost))]! += 1;

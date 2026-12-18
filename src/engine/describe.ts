@@ -172,6 +172,10 @@ function describeEffect(effect: CardEffect, enemyInContext: boolean): string {
       const name = STATUS_INFO[effect.status].name;
       return effect.target === 'enemy' ? `Verleihe ${effect.amount} ${name}.` : `Erhalte ${effect.amount} ${name}.`;
     }
+    case 'packDiscount':
+      return 'Deine nächste Rudelkarte in diesem Zug kostet 1 Energie weniger.';
+    case 'riposte':
+      return `Kontere einen gegnerischen Angriff in dieser Runde mit ${effect.amount} Schaden.`;
     case 'execute':
       return enemyInContext ? 'Töte ihn sofort.' : 'Töte den Gegner sofort.';
     case 'conditional': {

@@ -1,3 +1,4 @@
+import { instanceDef } from '@/engine/evolution';
 import { affinityOf, polarity } from '@/engine/affinity';
 import type { CardInstance } from '@/engine/types';
 import relicArt from '@/ui/illustrations/relics.json';
@@ -49,7 +50,7 @@ export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins
 
 export function RelicRow({ id, selected, pick, deck }: { deck?: readonly CardInstance[]; id: Relic; selected?: boolean; pick?: (id: Relic) => void }) {
   const [name, rule] = RELICS[id];
-  const cards = deck && affinityOf(id) ? deck.map(c => CONTENT.cards[c.defId]!).filter(Boolean) : null;
+  const cards = deck && affinityOf(id) ? deck.map(c => instanceDef(CONTENT, c)!).filter(Boolean) : null;
   const affected = (sign: number) => {
     const names = cards?.filter(c => polarity(id, c) === sign).map(c => c.name) ?? [];
     return names.length === 1 ? names[0] : names.length ? `${names.length} Karten · ${[...new Set(names)].join(', ')}` : 'Keine Karten';

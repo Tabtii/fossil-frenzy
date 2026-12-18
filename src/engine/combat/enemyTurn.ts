@@ -1,3 +1,4 @@
+import { bossBonus } from '../bosses';
 import type { ContentDB, EnemyEffect } from '../types';
 import { chooseNextMove, findMove, pushHistory } from './ai';
 import { addStatus, computeHitDamage, decrementStatus, statusOf } from './damage';
@@ -28,6 +29,11 @@ function applyEnemyEffect(d: Draft, effect: EnemyEffect, selfHit: boolean): void
           dealDamage(d, 'player', damage, 'enemy', false);
         }
         if (checkCombatEnd(d)) return;
+        if (!selfHit && d.riposte) {
+          dealDamage(d, 'enemy', d.riposte, 'player', false);
+          delete d.riposte;
+          if (checkCombatEnd(d)) return;
+        }
       }
       break;
     }
@@ -56,6 +62,7 @@ function applyEnemyEffect(d: Draft, effect: EnemyEffect, selfHit: boolean): void
  */
 export function runEnemyTurn(db: ContentDB, d: Draft): void {
   const def = getEnemyDef(db, d.enemy.defId);
+  const bonus = bossBonus(d);
   d.enemy.block = 0;
   tickBleed(d, 'enemy');
   if (checkCombatEnd(d)) return;
@@ -66,7 +73,7 @@ export function runEnemyTurn(db: ContentDB, d: Draft): void {
     const selfHit = isSelfHitMove(statusOf(d.enemy.statuses, 'confused'), move.effects);
     if (selfHit) d.events.push({ type: 'confusedHit' });
     for (const effect of move.effects) {
-      applyEnemyEffect(d, effect, selfHit);
+      applyEnemyEffect(d, effect.type === 'attack' && bonus ? { ...effect, amount: effect.amount + bonus } : effect, selfHit);
       if (checkCombatEnd(d)) return;
     }
     if (selfHit) decrementStatus(d.enemy.statuses, 'confused');

@@ -1,3 +1,4 @@
+import { validEvolution } from '@/engine/evolution';
 import { deckIds, setDeck, validRelics } from '@/engine/expedition';
 import { TERRAINS } from '@/engine/terrain';
 import { trailCard } from '@/engine/run/trail';
@@ -114,6 +115,7 @@ function isCardList(value: unknown, db: ContentDB): value is CardInstance[] {
         typeof card.uid === 'string' && card.uid.length > 0 &&
         typeof card.defId === 'string' &&
         typeof card.upgraded === 'boolean' &&
+        (card.evolution === undefined || (card.upgraded && validEvolution(card.defId, card.evolution))) &&
         hasContent(db.cards, card.defId),
     ) && new Set(value.map((card) => card.uid)).size === value.length
   );
@@ -183,6 +185,8 @@ function isCombat(value: unknown, db: ContentDB): value is CombatState {
     isCardList(value.hand, db) &&
     isCardList(value.discardPile, db) &&
     isCardList(value.exhaustPile, db) &&
+    (value.packDiscount === undefined || isNatural(value.packDiscount)) &&
+    (value.riposte === undefined || isNatural(value.riposte)) &&
     isNatural(value.energy) &&
     isNatural(value.maxEnergy) && value.maxEnergy > 0 &&
     isNatural(value.turn) && value.turn > 0 &&
@@ -285,7 +289,7 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
     const owned = new Map(deck.map((card) => [card.uid, card]));
     if (cards.length !== deck.length || cards.some((card) => {
       const original = owned.get(card.uid);
-      return !original || original.defId !== card.defId || original.upgraded !== card.upgraded;
+      return !original || original.defId !== card.defId || original.upgraded !== card.upgraded || original.evolution !== card.evolution;
     })) return null;
   }
   // Events only describe the last action before saving; never replay them.

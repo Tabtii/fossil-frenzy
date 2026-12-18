@@ -1,3 +1,4 @@
+import { instanceDef } from '@/engine/evolution';
 import { resolveCard } from '@/engine/describe';
 import type { CardDef, CardInstance, CardType, CombatState, ContentDB } from '@/engine/types';
 
@@ -84,9 +85,9 @@ export function comparePileEntries(a: PileEntry, b: PileEntry): number {
 export function summarizePile(cards: readonly CardInstance[], db: ContentDB): PileEntry[] {
   const groups = new Map<string, PileEntry>();
   for (const card of cards) {
-    const def = db.cards[card.defId];
+    const def = instanceDef(db, card);
     if (!def) continue;
-    const key = `${card.defId}${card.upgraded ? '+' : ''}`;
+    const key = `${card.evolution ?? ''}${card.defId}${card.upgraded ? '+' : ''}`;
     const existing = groups.get(key);
     if (existing) {
       existing.count += 1;

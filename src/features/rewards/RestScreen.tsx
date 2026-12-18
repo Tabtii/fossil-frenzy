@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { CONTENT } from '@/data';
 import { REST_HEAL_PERCENT } from '@/engine/run';
-import type { RunState } from '@/engine/types';
+import type { Evolution, RunState } from '@/engine/types';
 import { usePressGuard, useSticky } from '@/features/shell/hooks';
 import * as haptics from '@/lib/haptics';
 import { useGameActions, useRun, useSettings } from '@/state/selectors';
@@ -43,11 +43,11 @@ export function RestScreen() {
   }, []);
   const closeUpgrade = useCallback(() => setUpgradeOpen(false), []);
   const onUpgrade = useCallback(
-    (uid: string) => {
+    (uid: string, evolution?: Evolution) => {
       guard(() => {
         haptics.cardPlayed();
         setUpgradeOpen(false);
-        chooseRest({ type: 'upgrade', uid });
+        chooseRest({ type: 'upgrade', uid, evolution });
       });
     },
     [guard, chooseRest],
@@ -62,7 +62,7 @@ export function RestScreen() {
       : 'Du hast bereits volle LP.';
   const upgradeText =
     groups.length > 0
-      ? 'Eine Karte deines Decks dauerhaft verbessern.'
+      ? 'Eine Karte verbessern oder einen Evolutionsweg wählen.'
       : 'Alle Karten deines Decks sind schon verbessert.';
 
   return (

@@ -1,3 +1,4 @@
+import { bossTrait } from '@/engine/bosses';
 import type { Relic } from '@/engine/expedition';
 import { RelicRow } from '@/features/ExpeditionKit';
 import { memo, type ReactNode } from 'react';
@@ -66,6 +67,7 @@ export const EnemyInfoSheet = memo(function EnemyInfoSheet({
   intent,
   reducedMotion,
 }: EnemyInfoSheetProps) {
+  const trait = bossTrait(def?.id);
   const record = useFossilRecord(def?.fossilId ?? '');
   const fossil = def ? CONTENT.fossils[def.fossilId] : undefined;
   const nextMove = def?.moves.find((move) => move.id === enemy.nextMoveId);
@@ -114,6 +116,7 @@ export const EnemyInfoSheet = memo(function EnemyInfoSheet({
           ) : null}
 
           {impact && <AppText tone="accent">Einschlag · Ab Zug 4 gewinnt der Gegner alle drei Züge 1 Stärke.</AppText>}
+          {trait && <Section title={trait.name}><AppText>{trait.rule}</AppText></Section>}
           {region ? (
             <Section title={regions[region].name}>
               {pending ? <AppText tone="accent">Ab dem Zug, den der Boss mit höchstens halben LP beginnt.</AppText> : null}

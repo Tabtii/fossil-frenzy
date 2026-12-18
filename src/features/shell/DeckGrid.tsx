@@ -1,3 +1,4 @@
+import { instanceDef } from '@/engine/evolution';
 import { memo, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -16,7 +17,7 @@ const DeckCard = memo(function DeckCard({
   onOpen: (card: CardInstance) => void;
 }) {
   const onPress = useCallback(() => onOpen(card), [card, onOpen]);
-  const def = db.cards[card.defId];
+  const def = instanceDef(db, card);
   if (!def) return null;
   return (
     <GameCard

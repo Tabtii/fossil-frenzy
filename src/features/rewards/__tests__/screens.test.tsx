@@ -299,3 +299,16 @@ describe('rest screen', () => {
     expect(textOf(r.root)).toContain('schon verbessert');
   });
 });
+
+it('chooses the alternate path for a single copy and restores it from a save', async () => {
+  setRun({ type: 'rest', nodeId: firstNode.id });
+  const r = render(<RestRoute />);
+  await press(r.root, 'rest-upgrade');
+  await press(r.root, 'upgrade-pick-eoraptor');
+  await press(r.root, 'evolution-instinct');
+  expect(textOf(r.root)).toContain('Flankenjagd');
+  await press(r.root, 'upgrade-confirm');
+  const run = currentRun();
+  expect(run.deck.filter(c => c.evolution === 'instinct')).toHaveLength(1);
+  expect(sanitizeRun(JSON.parse(JSON.stringify(run)))?.deck).toEqual(run.deck);
+});

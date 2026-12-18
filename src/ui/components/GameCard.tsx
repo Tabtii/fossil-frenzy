@@ -25,7 +25,7 @@ function handSummary(def: CardDef, upgraded: boolean, preview: DamagePreview, fa
   const { effects, exhaust } = resolveCard(def, upgraded);
   const first = effects[0];
   const more = effects.length > 1 || exhaust ? ' +' : '';
-  if (first?.type === 'damage' && preview.mode === 'inline') {
+  if (first?.type === 'damage' && (preview.mode === 'inline' || preview.mode === 'badge')) {
     const hits = preview.hits > 1 ? '×' + preview.hits : '';
     return preview.value + hits + ' Schaden' + more;
   }
@@ -50,6 +50,7 @@ export interface GameCardProps {
   /** Covered portion when fanned out, in dp. */
   affinityMark?: string;
   fanOverlap?: number;
+  compactRules?: boolean;
   /** Engine preview (per-hit damage right now). Replaces the printed number or shows a badge. */
   previewDamage?: number | null;
   /** Overrides the printed cost. */
@@ -361,6 +362,7 @@ export const GameCard = memo(function GameCard({
   width,
   affinityMark = '',
   fanOverlap = 0,
+  compactRules = false,
   previewDamage,
   costOverride,
   disabled = false,
@@ -396,7 +398,7 @@ export const GameCard = memo(function GameCard({
   const content = (
     <>
       <View style={[s.art, typeTint(def.type)]}>
-        <FossilArtwork cardId={def.id} fossilId={def.fossilId} emoji={def.emoji} emojiStyle={s.emoji} frame={{ width: cardWidth - 2 * spec.border, height: Math.round(metrics.height * spec.artRatio) }} />
+        <FossilArtwork cardId={def.scene ?? def.id} fossilId={def.fossilId} emoji={def.emoji} emojiStyle={s.emoji} frame={{ width: cardWidth - 2 * spec.border, height: Math.round(metrics.height * spec.artRatio) }} />
         <View pointerEvents="none" style={[styles.category, { borderLeftColor: accent, maxWidth: cardWidth - inset - 5 },
           preview.mode === 'badge' && size !== 'full' && { bottom: 17 }]}>
           <Text allowFontScaling={false} adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1}
@@ -448,7 +450,7 @@ export const GameCard = memo(function GameCard({
 
       {spec.textLines > 0 ? (
         <View style={s.textBox}>
-          {fanned ? (
+          {fanned || compactRules ? (
             <Text numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={1}
               style={[s.text, styles.summary, { marginRight: inset, fontSize: cardWidth * 0.12, lineHeight: cardWidth * 0.15 }]}>
               {handSummary(def, upgraded, preview, view.typeLabel)}
