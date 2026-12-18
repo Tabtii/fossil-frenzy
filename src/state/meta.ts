@@ -1,3 +1,4 @@
+import { deckIds, isRelic } from '@/engine/expedition';
 import type { FossilRecord, MetaState, Settings } from '@/engine/types';
 
 // Pure helpers for the meta progression (fossil book, statistics, settings)
@@ -147,10 +148,14 @@ function sanitizeSettings(raw: unknown): Settings {
  */
 export function sanitizeMeta(raw: unknown): MetaState {
   if (!isRecord(raw)) return initialMeta();
+  const wins = (ids: unknown) => Array.isArray(ids) ? deckIds.filter(id => ids.includes(id)) : [];
   const cardsSeen = Array.isArray(raw.cardsSeen)
     ? [...new Set(raw.cardsSeen.filter((id): id is string => typeof id === 'string' && id.length > 0))]
     : [];
   return {
+    ...(raw.deckWins ? { deckWins: wins(raw.deckWins) } : {}),
+    ...(raw.impactWins ? { impactWins: wins(raw.impactWins) } : {}),
+    ...(Array.isArray(raw.relicsSeen) ? { relicsSeen: [...new Set(raw.relicsSeen.filter(isRelic))] } : {}),
     fossils: sanitizeFossils(raw.fossils),
     cardsSeen,
     runsStarted: count(raw.runsStarted),

@@ -116,6 +116,19 @@ describe('reward screen', () => {
     reward: { choices, fossilsFound: [enemy.fossilId], maxHpGain: 4 },
   };
 
+  it('keeps the marked boss relic when skipping the card and records the deck victory', async () => {
+    const boss = base.map.find(node => node.type === 'boss')!;
+    setRun({ type: 'reward', nodeId: boss.id, reward: {
+      choices, fossilsFound: [], maxHpGain: 8, relicChoices: ['jaw', 'sun'],
+    } }, { act: 3, currentNodeId: boss.id, deckId: 'sea', impact: true });
+    const r = render(<RewardRoute />);
+    await press(r.root, 'relic-sun');
+    await press(r.root, 'choice-skip');
+    expect(currentRun().relics).toEqual(['sun']);
+    expect(currentRun().screen.type).toBe('victory');
+    expect(useGameStore.getState().meta).toMatchObject({ relicsSeen: ['sun'], impactWins: ['sea'] });
+  });
+
   it('shows the win, a new fossil, the max-HP bonus and takes the selected card', async () => {
     setRun(rewardScreen, { map, currentNodeId: firstNode.id, maxHp: 64 });
     useGameStore.setState({

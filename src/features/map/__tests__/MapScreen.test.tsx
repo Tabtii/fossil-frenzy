@@ -84,6 +84,23 @@ function run(): RunState {
 }
 
 describe('map screen', () => {
+  it('switches decks and locks the challenge on the first step', async () => {
+    const r = render(<MapRoute />);
+    await press(r.root, 'impact-mode');
+    await press(r.root, 'starter-plant');
+    expect(run().deckId).toBe('plant');
+    expect(run().impact).toBe(true);
+    await press(r.root, 'change-deck');
+    await press(r.root, 'starter-mammal');
+    const first = availableNodes(run())[0]!;
+    await press(r.root, `map-node-${first.id}`);
+    await press(r.root, 'map-node-enter');
+    expect(run().deckId).toBe('mammal');
+    expect(run().screen).toMatchObject({ type: 'combat', combat: { impact: true } });
+    expect(useGameStore.getState().meta.cardsSeen).toContain('fur-ring');
+    expect(useGameStore.getState().meta.cardsSeen).not.toContain('thorn-wall');
+  });
+
   it('renders every node with a German label', () => {
     const r = render(<MapRoute />);
     for (const node of run().map) {

@@ -388,6 +388,21 @@ describe('newRun', () => {
 });
 
 describe('map and combat actions', () => {
+  it('restores relics, deck, challenge, collection and first-attack state safely', () => {
+    const start = { ...createRun(CONTENT, 42), deckId: 'plant' as const, relics: ['claw' as const], impact: true };
+    const run = engineEnterNode(CONTENT, start, availableNodes(start)[0]!.id);
+    if (run.screen.type !== 'combat') throw Error('missing fight');
+    run.screen.combat.clawUsed = true;
+    const meta = { ...initialMeta(), deckWins: ['plant'], impactWins: ['mammal'], relicsSeen: ['claw', 'eye'] };
+    const saved = sanitizePersisted(JSON.parse(JSON.stringify({ run, meta })));
+    expect(saved.run).toMatchObject({ relics: ['claw'], deckId: 'plant', impact: true,
+      screen: { combat: { clawUsed: true, relics: ['claw'] } } });
+    expect(saved.meta).toMatchObject(meta);
+    expect(sanitizeRun({ ...run, relics: ['claw', 'claw'] })).toBeNull();
+    expect(sanitizeRun({ ...run, relics: ['bogus'] })).toBeNull();
+    expect(sanitizeRun({ ...run, impact: false })).toBeNull();
+  });
+
   it('ignores unknown node ids without touching state', () => {
     store().newRun(SEED);
     const before = store();

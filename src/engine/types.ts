@@ -1,3 +1,4 @@
+import type { DeckId, Relic } from './expedition';
 // Shared domain types for Fossil Frenzy. This file is the contract between
 // engine, content, state and UI — change it deliberately.
 
@@ -196,6 +197,9 @@ export type CombatEvent =
   | { type: 'defeat' };
 
 export interface CombatState {
+  impact?: boolean;
+  relics?: Relic[];
+  clawUsed?: boolean;
   terrain?: import('./terrain').Terrain;
   pendingTerrain?: import('./terrain').Terrain;
   player: Combatant;
@@ -252,6 +256,7 @@ export interface MapNode {
 }
 
 export interface CardReward {
+  relicChoices?: Relic[];
   /** Card def ids to choose from (usually 3). */
   choices: string[];
   /** Fossil ids unlocked by this reward screen (e.g. the defeated enemy). */
@@ -280,6 +285,9 @@ export interface RunStats {
 }
 
 export interface RunState {
+  impact?: boolean;
+  relics?: Relic[];
+  deckId?: DeckId;
   seed: number;
   rngState: number;
   /** 0-based act index; act n is set in ERAS[n]. */
@@ -315,6 +323,9 @@ export interface Settings {
 }
 
 export interface MetaState {
+  deckWins?: DeckId[];
+  impactWins?: DeckId[];
+  relicsSeen?: Relic[];
   fossils: Record<string, FossilRecord>;
   /** Card def ids the player has ever owned. */
   cardsSeen: string[];

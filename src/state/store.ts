@@ -1,3 +1,4 @@
+import { deckIds, setDeck, validRelics } from '@/engine/expedition';
 import { TERRAINS } from '@/engine/terrain';
 import { trailCard } from '@/engine/run/trail';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -165,6 +166,9 @@ function isCombat(value: unknown, db: ContentDB): value is CombatState {
     const field = value[key];
     if (field !== undefined && !TERRAINS.some((item) => item === field)) return false;
   }
+  if (value.impact !== undefined && typeof value.impact !== 'boolean') return false;
+  if (value.relics !== undefined && !validRelics(value.relics)) return false;
+  if (value.clawUsed !== undefined && typeof value.clawUsed !== 'boolean') return false;
   if (value.terrain && value.pendingTerrain) return false;
   const { enemy } = value;
   const valid = (
@@ -219,6 +223,7 @@ function isScreen(value: unknown, db: ContentDB, nodeIds: Set<string>): value is
       return (
         hasNode &&
         isRecord(reward) &&
+        (reward.relicChoices === undefined || validRelics(reward.relicChoices)) &&
         isCardChoices(reward.choices, db) &&
         isStringArray(reward.fossilsFound) &&
         isNumber(reward.maxHpGain)
@@ -256,6 +261,8 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
   if (!isNatural(seed) || seed > 0xffffffff || !isNatural(rngState) || rngState > 0xffffffff || !isNatural(nextUid)) return null;
   if (!isNatural(act) || act >= ACT_COUNT) return null;
   if (!isNatural(hp) || !isNatural(maxHp) || maxHp <= 0 || hp > maxHp) return null;
+  if (raw.relics !== undefined && !validRelics(raw.relics)) return null;
+  const deckId = deckIds.find(id => id === raw.deckId);
   if (!isMap(map, db) || !isStringArray(visited) || !isCardList(deck, db)) return null;
   const nodeIds = new Set(map.map((node) => node.id));
   // The path spans all acts, but only the current map is saved. Rebuild the
@@ -271,7 +278,9 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
     return null;
   }
   if (!isScreen(screen, db, nodeIds)) return null;
+  if (screen.type === 'reward' && screen.reward.relicChoices?.some(id => raw.relics && validRelics(raw.relics) && raw.relics.includes(id))) return null;
   if (screen.type === 'combat') {
+    if ((screen.combat.relics ?? []).join() !== (raw.relics ?? []).join() || !!screen.combat.impact !== !!raw.impact) return null;
     const cards = [...screen.combat.hand, ...screen.combat.drawPile, ...screen.combat.discardPile, ...screen.combat.exhaustPile];
     const owned = new Map(deck.map((card) => [card.uid, card]));
     if (cards.length !== deck.length || cards.some((card) => {
@@ -286,6 +295,9 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
     ? [...new Set(raw.newFossils.filter((id) => hasContent(db.fossils, id)))]
     : undefined;
   return {
+    ...(typeof raw.impact === 'boolean' ? { impact: raw.impact } : {}),
+    ...(deckId ? { deckId } : {}),
+    ...(raw.relics ? { relics: raw.relics } : {}),
     seed,
     rngState,
     act,
@@ -480,6 +492,8 @@ export const useGameStore = create<GameStore>()(
           if (get().run !== null) set({ run: null });
         },
 
+        selectDeck: (id, impact) => applyRun('selectDeck', run => setDeck(CONTENT, run, id, impact)),
+
         enterNode: (nodeId) =>
           applyRun(
             'enterNode',
@@ -487,7 +501,12 @@ export const useGameStore = create<GameStore>()(
             (meta, next) => {
               const node = currentNode(next);
               if (!node) return meta;
-              const progress = recordRunProgress(meta, next.act, node.floor);
+              let progress = recordRunProgress(meta, next.act, node.floor);
+              if (next.visited.length === 1 && next.deckId && next.deckId !== 'classic') {
+                const starters = next.deck.filter(c => !CONTENT.starterDeck.includes(c.defId));
+                progress = markCardsSeen(discoverFossils(progress, starters.map(c => CONTENT.cards[c.defId]!.fossilId), nowIso()), starters.map(c => c.defId));
+                return progress;
+              }
               const trail = trailCard(CONTENT, next.seed, next.act, node);
               return trail && next.deck.some((c) => c.defId === trail.card.id)
                 ? discoverCard(progress, trail.card.id)
@@ -509,11 +528,19 @@ export const useGameStore = create<GameStore>()(
                 : meta,
           ),
 
-        chooseCardReward: (defId) =>
+        chooseCardReward: (defId, choice) =>
           applyRun(
             'chooseCardReward',
-            (run) => engineChooseCardReward(CONTENT, run, defId),
-            (meta) => (defId === null ? meta : discoverCard(meta, defId)),
+            (run) => engineChooseCardReward(CONTENT, run, defId, choice),
+            (meta, next) => {
+              let progress = defId === null ? meta : discoverCard(meta, defId);
+              if (next.screen.type === 'victory') {
+                const key = next.impact ? 'impactWins' : 'deckWins';
+                progress = { ...progress, [key]: [...new Set([...(progress[key] ?? []), next.deckId ?? 'classic'])] };
+              }
+              if (!next.relics?.length) return progress;
+              return { ...progress, relicsSeen: [...new Set([...(progress.relicsSeen ?? []), ...next.relics])] };
+            },
           ),
 
         digDeeper: () => applyRun('digDeeper', (run) => engineDigDeeper(CONTENT, run)),

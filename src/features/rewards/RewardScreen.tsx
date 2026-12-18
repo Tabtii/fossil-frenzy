@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { RelicRow } from '@/features/ExpeditionKit';
+import type { Relic } from '@/engine/expedition';
+import { useState, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CONTENT } from '@/data';
@@ -21,6 +23,7 @@ export function RewardScreen() {
   // Keep showing the reward while the store already moved on (route change pending).
   const run = useSticky(useRun(), isReward);
   const { fossils } = useMeta();
+  const [picked, setPicked] = useState<Relic>();
   const { chooseCardReward } = useGameActions();
 
   const screen = run?.screen.type === 'reward' ? run.screen : null;
@@ -34,13 +37,24 @@ export function RewardScreen() {
   const node = getNode(run, screen.nodeId);
   const enemy = node?.enemyId !== undefined ? CONTENT.enemies[node.enemyId] : undefined;
   const isBoss = node?.type === 'boss';
-  const { maxHpGain } = screen.reward;
+  const { maxHpGain, relicChoices = [] } = screen.reward;
+  const selected = picked && relicChoices.includes(picked) ? picked : relicChoices[0];
   const subtitle = enemy
     ? `${enemy.emoji} ${enemy.name} ist besiegt. Wähle eine Karte für dein Deck.`
     : 'Wähle eine Karte für dein Deck.';
 
   const intro = (
     <View style={styles.intro}>
+      {relicChoices.length > 0 && (
+        <>
+          <AppText variant="subheading" tone="accent">{isBoss ? 'Wähle ein Bossrelikt' : 'Eliterelikt gefunden'}</AppText>
+          {relicChoices.map(id => <RelicRow key={id} id={id} selected={id === selected}
+            pick={relicChoices.length > 1 ? setPicked : undefined} />)}
+          <AppText variant="caption" tone="secondary">
+            {run.act === 3 && isBoss ? 'Letzter Boss · Dein Fund bleibt im Reliktbuch.' : 'Das markierte Relikt bleibt auch beim Überspringen der Karte.'}
+          </AppText>
+        </>
+      )}
       {finds.map((find) => (
         <FossilFindCard key={find.fossil.id} find={find} />
       ))}
@@ -68,7 +82,7 @@ export function RewardScreen() {
       intro={intro}
       choices={screen.reward.choices}
       deck={run.deck}
-      onChoose={chooseCardReward}
+      onChoose={id => chooseCardReward(id, selected)}
       titleColor={colors.accent}
       testID="reward-screen"
     />

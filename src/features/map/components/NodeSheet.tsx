@@ -87,6 +87,9 @@ export const NodeSheet = memo(function NodeSheet({ seed, act, node, state, onClo
               </View>
             </View>
           ) : null}
+          {canEnter && (shown?.node.type === 'boss' || shown?.node.type === 'elite') && (
+            <AppText tone="accent">{shown.node.type === 'boss' ? 'Sieg · Wähle 1 von 2 Bossrelikten' : 'Sieg · Ein neues Eliterelikt'}</AppText>
+          )}
           {terrain ? (
             <View style={styles.enemyText} testID="node-terrain">
               <AppText variant="subheading" tone="accent">

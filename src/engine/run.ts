@@ -1,3 +1,4 @@
+import { drops, type Relic } from './expedition';
 import { canPlay, endTurn, playCard, startCombat } from './combat';
 import { trailCard } from './run/trail';
 import { terrainFor } from './terrain';
@@ -153,6 +154,8 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
         ? run.deck.map((c, i) => i === replace ? { ...c, defId: trail.card.id } : c)
         : run.deck;
       const combat = startCombat(db, {
+        impact: run.impact,
+        relics: run.relics,
         terrain: terrainFor(run.seed, run.act, node),
         deck: [...deck],
         playerHp: run.hp,
@@ -229,6 +232,7 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
   }
 
   const tier = tierOfNode(getNode(run, nodeId));
+  const relicChoices = drops(run, tier);
   const maxHpGain = MAX_HP_GAIN[tier];
   const maxHp = run.maxHp + maxHpGain;
   const hp = Math.max(1, Math.min(maxHp, combat.player.hp + maxHpGain));
@@ -244,6 +248,7 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
       type: 'reward',
       nodeId,
       reward: {
+        ...(relicChoices.length ? { relicChoices } : {}),
         choices: roll.value,
         fossilsFound: enemy ? [enemy.fossilId] : [],
         maxHpGain,
@@ -260,17 +265,21 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
 }
 
 /** Pick a reward card (or null to skip) and return to the map / act end. */
-export function chooseCardReward(db: ContentDB, run: RunState, defId: string | null): RunState {
+export function chooseCardReward(db: ContentDB, run: RunState, defId: string | null, choice?: Relic): RunState {
   const { screen } = run;
   if (screen.type !== 'reward') return run;
   if (defId !== null && !screen.reward.choices.includes(defId)) return run;
 
+  const options = screen.reward.relicChoices ?? [];
+  const relic = choice ?? options[0];
+  if (relic && (!options.includes(relic) || run.relics?.includes(relic))) return run;
+  const relics = relic ? { relics: [...(run.relics ?? []), relic] } : {};
   const added = defId === null ? {} : addCard(run, defId);
   let next: RunScreen = { type: 'map' };
   if (getNode(run, screen.nodeId)?.type === 'boss') {
     next = run.act >= ACT_COUNT - 1 ? { type: 'victory' } : { type: 'actComplete', act: run.act };
   }
-  return { ...run, ...added, screen: next };
+  return { ...run, ...added, ...relics, screen: next };
 }
 
 export const DEEP_DIG_COST = 6;

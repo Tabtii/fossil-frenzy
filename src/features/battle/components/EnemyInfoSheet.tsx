@@ -1,3 +1,5 @@
+import type { Relic } from '@/engine/expedition';
+import { RelicRow } from '@/features/ExpeditionKit';
 import { memo, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -25,6 +27,8 @@ import { BATTLE_TEXT } from '../strings';
 import { FossilFacts } from './FossilFacts';
 
 export interface EnemyInfoSheetProps {
+  impact?: boolean;
+  relics?: Relic[];
   region?: Terrain;
   pending?: boolean;
   visible: boolean;
@@ -51,6 +55,8 @@ function Section({ title, children, accessibilityLabel }: { title: string; child
 
 /** Enemy details: stats, next move, statuses, move list and fossil facts. */
 export const EnemyInfoSheet = memo(function EnemyInfoSheet({
+  impact,
+  relics,
   region,
   pending,
   visible,
@@ -107,12 +113,16 @@ export const EnemyInfoSheet = memo(function EnemyInfoSheet({
             </Section>
           ) : null}
 
+          {impact && <AppText tone="accent">Einschlag · Ab Zug 4 gewinnt der Gegner alle drei Züge 1 Stärke.</AppText>}
           {region ? (
             <Section title={regions[region].name}>
               {pending ? <AppText tone="accent">Ab dem Zug, den der Boss mit höchstens halben LP beginnt.</AppText> : null}
               <AppText>{regions[region].rule}</AppText>
             </Section>
           ) : null}
+          {!!relics?.length && <Section title="Aktive Relikte">
+            {relics.map(id => <RelicRow key={id} id={id} />)}
+          </Section>}
           <Section title={BATTLE_TEXT.statuses}>
             {statuses.length === 0 ? (
               <AppText variant="body" tone="muted">

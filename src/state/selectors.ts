@@ -21,6 +21,7 @@ export type GameActions = Pick<
   GameStore,
   | 'newRun'
   | 'abandonRun'
+  | 'selectDeck'
   | 'enterNode'
   | 'playCard'
   | 'endTurn'
@@ -57,6 +58,7 @@ export function selectActions(state: GameStore): GameActions {
   return {
     newRun: state.newRun,
     abandonRun: state.abandonRun,
+    selectDeck: state.selectDeck,
     enterNode: state.enterNode,
     playCard: state.playCard,
     endTurn: state.endTurn,

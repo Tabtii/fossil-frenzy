@@ -1,3 +1,4 @@
+import { relicTurn, relicCard, type Relic } from './expedition';
 import { chooseOpeningMove, findMove } from './combat/ai';
 import { addStatus, computeHitDamage, decrementStatus, statusOf } from './combat/damage';
 import {
@@ -24,6 +25,8 @@ export { BASE_ENERGY, CARDS_PER_TURN, HAND_LIMIT } from './combat/draft';
 export { computeHitDamage } from './combat/damage';
 
 export interface StartCombatInput {
+  impact?: boolean;
+  relics?: Relic[];
   terrain?: Terrain;
   deck: CardInstance[];
   playerHp: number;
@@ -79,7 +82,10 @@ export function startCombat(db: ContentDB, input: StartCombatInput): CombatState
     if (def.tier === 'boss') state.pendingTerrain = input.terrain;
     else state.terrain = input.terrain;
   }
+  if (input.impact) state.impact = true;
+  if (input.relics?.length) state.relics = [...input.relics];
   openTurn(state);
+  relicTurn(state);
   return state;
 }
 
@@ -129,6 +135,7 @@ export function playCard(db: ContentDB, state: CombatState, uid: string): Combat
   }
   resolveCardEffects(d, ctx, resolved.effects);
   afterCard(d, def.type);
+  relicCard(d, def.type);
 
   if (resolved.exhaust) d.exhaustPile.push(card);
   else d.discardPile.push(card);
@@ -160,6 +167,7 @@ export function endTurn(db: ContentDB, state: CombatState): CombatState {
   d.energy = d.maxEnergy;
   closeRound(d);
   openTurn(d);
+  relicTurn(d);
   d.cardsPlayedThisTurn = 0;
   d.attacksPlayedThisTurn = 0;
   return d;

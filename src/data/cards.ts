@@ -1,3 +1,4 @@
+import { EXPEDITION_CARDS } from './expeditionCards';
 import type { CardDef } from '@/engine/types';
 
 // Card catalogue. Rules text is generated from `effects` (src/engine/describe.ts),
@@ -899,7 +900,7 @@ const EISZEIT_CARDS: CardDef[] = [
   },
 ];
 
-export const CARDS: CardDef[] = [...STARTER_CARDS, ...TRIAS_CARDS, ...JURA_CARDS, ...KREIDE_CARDS, ...EISZEIT_CARDS];
+export const CARDS: CardDef[] = [...STARTER_CARDS, ...TRIAS_CARDS, ...JURA_CARDS, ...KREIDE_CARDS, ...EISZEIT_CARDS, ...EXPEDITION_CARDS];
 
 /** 5× basic attack, 4× basic block, 1× special (card def ids, duplicates intended). */
 export const STARTER_DECK: string[] = [

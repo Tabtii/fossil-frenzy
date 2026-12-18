@@ -1,3 +1,4 @@
+import type { DeckId, Relic } from '@/engine/expedition';
 import type { MetaState, RestChoice, RunState, Settings } from '@/engine/types';
 
 // CONTRACT — public shape of the zustand store in ./store.ts.
@@ -13,12 +14,13 @@ export interface GameStore {
   /** Drops the current run without counting it as won. */
   abandonRun: () => void;
 
+  selectDeck: (id: DeckId, impact?: boolean) => void;
   enterNode: (nodeId: string) => void;
   playCard: (uid: string) => void;
   endTurn: () => void;
   /** Call when the combat phase is 'won' or 'lost'. */
   resolveCombat: () => void;
-  chooseCardReward: (defId: string | null) => void;
+  chooseCardReward: (defId: string | null, choice?: Relic) => void;
   digDeeper: () => void;
   chooseDig: (defId: string | null) => void;
   chooseRest: (choice: RestChoice) => void;

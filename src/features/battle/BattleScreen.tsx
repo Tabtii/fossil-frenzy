@@ -240,7 +240,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
                 accessibilityLabel={`${regions[region].name}. ${terrainHint(combat)}. Regeln anzeigen`}
                 hitSlop={{bottom: 8}} style={styles.terrain} testID="combat-terrain">
                 <AppText variant="label" tone="accent">{regions[region].name}</AppText>
-                <AppText variant="caption" style={styles.hint}>{terrainHint(combat)}</AppText>
+                <AppText variant="caption" style={styles.hint}>{combat.impact ? `+1 Stärke in Zug ${4 + 3 * Math.floor((combat.turn - 1) / 3)} · ` : ''}{terrainHint(combat)}</AppText>
                 <AppText variant="subheading" tone="accent">›</AppText>
               </Pressable>
             ) : null}
@@ -343,6 +343,8 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
 
       <BattlePauseSheet visible={pauseOpen && outcome === null} act={act} floor={node?.floor ?? null} onClose={closePause} onLeave={leavePausedRun} reducedMotion={settings.reducedMotion} />
       <EnemyInfoSheet
+        impact={combat.impact}
+        relics={combat.relics}
         region={region}
         pending={!!combat.pendingTerrain}
         visible={enemySheet}

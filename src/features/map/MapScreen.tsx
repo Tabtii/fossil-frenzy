@@ -1,5 +1,7 @@
+import { DECKS } from '@/engine/expedition';
+import { DeckPicker, RelicBook } from '@/features/ExpeditionKit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, type LayoutChangeEvent, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, Image, type LayoutChangeEvent, ScrollView, StyleSheet, View } from 'react-native';
 
 import { eraForAct } from '@/engine/run';
 import type { MapNode } from '@/engine/types';
@@ -28,15 +30,18 @@ const NO_VISITED: readonly string[] = [];
 export function MapScreen() {
   const run = useRun();
   const settings = useSettings();
-  const { fossils } = useMeta();
+  const { fossils, relicsSeen = [], deckWins = [], impactWins = [] } = useMeta();
   const available = useAvailableNodes();
-  const { enterNode } = useGameActions();
+  const { enterNode, selectDeck } = useGameActions();
   const leaveRun = useLeaveRun();
   const reduceMotion = useReduceMotion(settings.reducedMotion);
   const { contentWidth, gutter } = useLayout();
   const guard = usePressGuard();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hard, setHard] = useState<boolean | undefined>();
+  const [choosing, setChoosing] = useState(false);
+  const [book, setBook] = useState(false);
   const [deckOpen, setDeckOpen] = useState(false);
 
   const nodes = run?.map ?? NO_NODES;
@@ -102,8 +107,10 @@ export function MapScreen() {
 
   if (run === null) return <Screen />;
 
+  const start = act === 0 && !run.visited.length && run.screen.type === 'map';
   const selectedNode = selectedId !== null ? (nodes.find((node) => node.id === selectedId) ?? null) : null;
   const selectedState = selectedNode ? nodeState(mapState, selectedNode.id) : 'unreachable';
+  const impact = hard ?? !!run.impact;
   const hint = act === 0 && currentNodeId === null
     ? 'Dein erster Weg bestimmt eine Karte im Startdeck.'
     : available.length > 0 ? 'Wähle eine goldene Wegmarke.' : 'Gleich geht es weiter …';
@@ -128,8 +135,16 @@ export function MapScreen() {
       }
       footer={
         <View style={[styles.footer, { paddingHorizontal: gutter }]}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {start && <Pressable accessibilityRole="button" onPress={() => setChoosing(true)} testID="change-deck" style={styles.kit}>
+              <AppText variant="label" tone="accent">Deck · {DECKS[run.deckId ?? 'classic'].name} ›</AppText>
+            </Pressable>}
+            <Pressable accessibilityRole="button" onPress={() => setBook(true)} testID="relic-book" style={styles.kit}>
+              <AppText variant="label" tone="accent">Relikte · {run.relics?.length ?? 0} ›</AppText>
+            </Pressable>
+          </View>
           <AppText variant="caption" tone="secondary" align="center" accessibilityLiveRegion="polite">
-            {hint}
+            {run.impact ? 'Einschlag · ' : ''}{hint}
           </AppText>
           <MapLegend />
         </View>
@@ -159,6 +174,10 @@ export function MapScreen() {
         </View>
       </ScrollView>
 
+      <DeckPicker visible={start && (choosing || !run.deckId)} active={run.deckId ?? 'classic'} reduce={reduceMotion}
+        wins={impact ? impactWins : deckWins} impact={impact} toggle={() => setHard(!impact)}
+        pick={id => { selectDeck(id, impact); setHard(undefined); setChoosing(false); }} />
+      <RelicBook active={run.relics ?? []} seen={relicsSeen} visible={book} reduce={reduceMotion} close={() => setBook(false)} />
       <NodeSheet
         seed={run.seed}
         act={act}
@@ -185,5 +204,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1, justifyContent: 'center' },
   panel: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderBottomWidth: 2, borderColor: colors.borderStrong },
   atlas: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
+  kit: { flex: 1, minHeight: 44, backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.borderStrong,
+    borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   footer: { gap: spacing.sm },
 });
