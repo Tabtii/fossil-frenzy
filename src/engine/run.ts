@@ -1,4 +1,4 @@
-import { drops, type Relic } from './expedition';
+import { drops, isNeutral, type Relic } from './expedition';
 import { canPlay, endTurn, playCard, startCombat } from './combat';
 import { trailCard } from './run/trail';
 import { terrainFor } from './terrain';
@@ -292,14 +292,18 @@ export function digDeeper(db: ContentDB, run: RunState): RunState {
   const pool = rewardPool(db, run.deckId).filter(card => !screen.choices.includes(card.id));
   const order = shuffle(deriveSeed(run.rngState, 0x444947), pool);
   const era = eraForAct(run.act);
-  const rare = order.value.find(card => card.rarity === 'rare' && card.era === era)
-    ?? order.value.find(card => card.rarity === 'rare');
+  const special = run.deckId && run.deckId !== 'classic';
+  const theme = special ? order.value.filter(c => !isNeutral(c)) : order.value;
+  const rare = theme.find(card => card.rarity === 'rare' && card.era === era)
+    ?? theme.find(card => card.rarity === 'rare');
   if (!rare) return run;
-  const others = order.value.filter(card => card.rarity !== 'rare');
+  const neutral = order.value.find(c => isNeutral(c) && c.rarity !== 'rare');
+  const others = theme.filter(card => card !== neutral && card.rarity !== 'rare');
   const picks = [
     ...others.filter(card => card.era === era),
     ...others.filter(card => card.era !== era),
-  ].slice(0, REWARD_CHOICES - 1);
+  ].slice(0, REWARD_CHOICES - (neutral ? 2 : 1));
+  if (neutral) picks.push(neutral);
   if (picks.length !== REWARD_CHOICES - 1) return run;
   const choices = shuffle(order.state, [rare, ...picks].map(card => card.id)).value;
   return { ...run, hp: run.hp - DEEP_DIG_COST, screen: { ...screen, choices, deep: true } };

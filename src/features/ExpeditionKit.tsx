@@ -1,6 +1,7 @@
 import { affinityOf, polarity } from '@/engine/affinity';
 import type { CardInstance } from '@/engine/types';
-import { Pressable, StyleSheet, View } from 'react-native';
+import relicArt from '@/ui/illustrations/relics.json';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { CONTENT } from '@/data';
 import { isRisk, DECKS, deckIds, RELICS, relicIds, type DeckId, type Relic } from '@/engine/expedition';
 import { AppText, BottomSheet, colors } from '@/ui';
@@ -13,7 +14,7 @@ export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins
 }) {
   return (
     <BottomSheet title="Wähle dein Startdeck" visible={visible} onClose={() => pick(active)} reducedMotion={reduce}>
-      <AppText tone="secondary">10 Karten · Nur Klassisch mischt alle Kategorien. Siege mit {wins.length} von {deckIds.length} Decks im Modus {impact ? 'Einschlag' : 'Normal'}.</AppText>
+      <AppText tone="secondary">10 Startkarten · Spezialdecks bieten je zwei passende Karten und eine neutrale Karte an. Rudel ist neutral. Siege mit {wins.length} von {deckIds.length} Decks im Modus {impact ? 'Einschlag' : 'Normal'}.</AppText>
       <Pressable accessibilityRole="switch" accessibilityState={{ checked: impact }} onPress={toggle}
         testID="impact-mode" style={[styles.row, impact && styles.chosen]}>
         <FieldMark name="boss" ink={impact ? colors.accent : colors.borderStrong} />
@@ -47,7 +48,7 @@ export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins
 }
 
 export function RelicRow({ id, selected, pick, deck }: { deck?: readonly CardInstance[]; id: Relic; selected?: boolean; pick?: (id: Relic) => void }) {
-  const [name, rule, tier] = RELICS[id];
+  const [name, rule] = RELICS[id];
   const cards = deck && affinityOf(id) ? deck.map(c => CONTENT.cards[c.defId]!).filter(Boolean) : null;
   const affected = (sign: number) => {
     const names = cards?.filter(c => polarity(id, c) === sign).map(c => c.name) ?? [];
@@ -55,7 +56,7 @@ export function RelicRow({ id, selected, pick, deck }: { deck?: readonly CardIns
   };
   const content = (
     <>
-      <FieldMark name={tier} size={30} ink={isRisk(id) ? colors.danger : colors.accent} />
+      <Image accessible={false} source={{ uri: relicArt[id] }} style={styles.relic} />
       <View style={styles.text}>
         {isRisk(id) && <AppText variant="overline" color={colors.danger}>{affinityOf(id) ? 'Typabhängig' : 'Risiko · mit Nachteil'}</AppText>}
         <AppText variant="bodyStrong" tone="accent">{selected ? '✓ ' : ''}{name}</AppText>
@@ -94,6 +95,7 @@ export function RelicBook({ active, seen, visible, close, reduce }: {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12,
     backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.borderStrong },
+  relic: { width: 52, height: 52, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong },
   portrait: { width: 58, height: 72, borderRadius: 8, overflow: 'hidden' },
   text: { flex: 1, gap: 3 },
   chosen: { backgroundColor: colors.accentSoft, borderColor: colors.accent },

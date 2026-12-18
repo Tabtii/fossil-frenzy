@@ -664,3 +664,11 @@ describe('settings and reset', () => {
     expect(store().meta).toEqual({ ...initialMeta(), settings: { haptics: true, reducedMotion: true } });
   });
 });
+
+it('continues a legacy pack run with classic offers and the existing cards', () => {
+  const run = createRun(CONTENT, SEED);
+  const deck = run.deck.map(c => ({ ...c, defId: 'snap' }));
+  const restored = sanitizeRun({ ...run, deckId: 'pack', deck });
+  expect(restored?.deckId).toBe('classic');
+  expect(restored?.deck).toEqual(deck);
+});

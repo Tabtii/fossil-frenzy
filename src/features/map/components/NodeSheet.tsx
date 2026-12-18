@@ -103,7 +103,7 @@ export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, stat
           {trail && canEnter ? (
             <View style={styles.enemy} testID="trail-card">
               <View style={styles.trailArt}>
-                <FossilArtwork fossilId={trail.card.fossilId} emoji={trail.card.emoji} />
+                <FossilArtwork cardId={trail.card.id} fossilId={trail.card.fossilId} emoji={trail.card.emoji} />
               </View>
               <View style={styles.enemyText}>
                 <AppText variant="overline" tone="accent">Startdeck · {trail.card.cost} Energie</AppText>

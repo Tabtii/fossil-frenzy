@@ -8,10 +8,8 @@ export const DECKS = {
   classic: { name: 'Klassisch', art: 'eoraptor', hint: 'Fünf schnelle Angriffe, vier Schilde und ein schwerer Biss.', cards: [] },
   plant: { name: 'Pflanzen', art: 'equisetites', hint: 'Schütze dich mit Borke und nutze Block für stärkere Angriffe.',
     cards: ['reed-cut','reed-cut','reed-cut','reed-cut','seed','bark','bark','bark','bark','equisetites'] },
-  mammal: { name: 'Säugetiere', art: 'mammuthus', hint: 'Nur Eiszeit. Baue eine Herde auf und nutze den Schutzkreis.',
+  mammal: { name: 'Säugetiere', art: 'mammuthus', hint: 'Eiszeit. Baue eine Herde auf und nutze den Herdenkreis.',
     cards: ['hoof','hoof','hoof','hoof','hoof','hide','hide','hide','hide','coelodonta'] },
-  pack: { name: 'Rudel', art: 'coelophysis', hint: 'Kette Angriffe aneinander und nutze Blutungen für Eisjagd.',
-    cards: ['snap','snap','snap','coelophysis','ice-hunt','flank','flank','flank','flank','chase'] },
   sea: { name: 'Meerestiere', art: 'liopleurodon', hint: 'Löse Blutungen aus und nutze sie für weitere Angriffe.',
     cards: ['fin','fin','fin','fin','nothosaurus','tuck','tuck','tuck','tide-wall','tanystropheus'] },
   flyer: { name: 'Flieger', art: 'pteranodon', hint: 'Durchdringe Block und plane deinen ersten Angriff.',
@@ -19,6 +17,12 @@ export const DECKS = {
 } as const;
 export type DeckId = keyof typeof DECKS;
 export const deckIds = Object.keys(DECKS) as DeckId[];
+
+// Neutral is a draft category. Keep biological tags for combat and relics.
+export function isNeutral(card: CardDef): boolean {
+  return card.tags.includes('pack') || !card.tags.some(t =>
+    t === 'plant' || t === 'marine' || t === 'flyer' || t === 'mammal');
+}
 
 export function fitsDeck(card: CardDef, id?: DeckId): boolean {
   if (!id || id === 'classic') return true;
@@ -47,7 +51,7 @@ export const RELICS = {
   pearl: ['Flussperle', 'Jeder dritte Zug beginnt mit 1 zusätzlicher Energie.', 'elite'],
   horn: ['Hornsplitter', 'In Zug 2 erhält der Gegner 1 Verwundbarkeit.', 'elite'],
   flint: ['Feuerstein', 'In Zug 2 erhältst du 1 zusätzliche Energie.', 'elite'],
-  reed: ['Schilfsiegel', 'Die vierte Karte jedes Zuges zieht 1 Karte nach.', 'elite'],
+  reed: ['Expeditionskompass', 'Die vierte Karte jedes Zuges zieht 1 Karte nach.', 'elite'],
   egg: ['Steinei', 'In Zug 3 erhältst du 6 Block.', 'elite'],
   fang: ['Haiwirbel', 'In Zug 2 erleidet der Gegner 2 Blutung.', 'elite'],
   agate: ['Achatkern', 'Erhalte in Zug 2 zusätzlich 3 Block.', 'elite'],

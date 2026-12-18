@@ -1,4 +1,4 @@
-import { fitsDeck, type DeckId } from '../expedition';
+import { fitsDeck, isNeutral, type DeckId } from '../expedition';
 import { shuffle, type RngResult } from '../rng';
 import type { CardDef, ContentDB, EnemyTier, Era, Rarity } from '../types';
 import { byId, pickOne, weightedPick } from './random';
@@ -30,7 +30,7 @@ const FALLBACK: Record<RewardRarity, RewardRarity[]> = {
 export function rewardPool(db: ContentDB, deckId?: DeckId): CardDef[] {
   const starters = new Set(db.starterDeck);
   return Object.values(db.cards)
-    .filter((card) => card.rarity !== 'starter' && !starters.has(card.id) && fitsDeck(card, deckId))
+    .filter((card) => card.rarity !== 'starter' && !starters.has(card.id) && (fitsDeck(card, deckId) || isNeutral(card)))
     .sort(byId);
 }
 
@@ -53,6 +53,8 @@ export function rollCardChoices(
 ): RngResult<string[]> {
   let rng = state;
   const pool = rewardPool(db, deckId);
+  const neutral = pool.filter(isNeutral);
+  const themed = pool.filter(c => !isNeutral(c));
   const specialist = !!deckId && deckId !== 'classic';
   const chosen: string[] = [];
 
@@ -63,8 +65,10 @@ export function rollCardChoices(
     const wantsEra = !specialist && slot < MIN_ERA_CHOICES;
 
     // Keep a rare in reserve for the optional second excavation layer.
-    const reserve = tier !== 'boss' && specialist && pool.filter(c => c.rarity === 'rare' && !chosen.includes(c.id)).length === 1;
-    const available = pool.filter(card => !chosen.includes(card.id) && (!reserve || card.rarity !== 'rare'));
+    const candidatesForSlot = slot === REWARD_CHOICES - 1 && neutral.some(c => !chosen.includes(c.id))
+      ? neutral : specialist ? themed : pool;
+    const reserve = tier !== 'boss' && candidatesForSlot === themed && themed.filter(c => c.rarity === 'rare' && !chosen.includes(c.id)).length === 1;
+    const available = candidatesForSlot.filter(card => !chosen.includes(card.id) && (!reserve || card.rarity !== 'rare'));
     const attempts: CardDef[][] = [];
     const forRarity = (rarity: RewardRarity, eraOnly: boolean) =>
       available.filter((card) => card.rarity === rarity && (!eraOnly || card.era === era));

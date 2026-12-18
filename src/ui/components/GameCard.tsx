@@ -392,11 +392,11 @@ export const GameCard = memo(function GameCard({
   const inset = fanned ? Math.min(fanOverlap, cardWidth * 0.53) : 0;
   const interactive = onPress !== undefined || onLongPress !== undefined;
 
-  const [category, accent] = categoryBadge(def, size === 'full');
+  const [category, accent] = categoryBadge(def, !fanned && cardWidth >= 128);
   const content = (
     <>
       <View style={[s.art, typeTint(def.type)]}>
-        <FossilArtwork fossilId={def.fossilId} emoji={def.emoji} emojiStyle={s.emoji} frame={{ width: cardWidth - 2 * spec.border, height: Math.round(metrics.height * spec.artRatio) }} />
+        <FossilArtwork cardId={def.id} fossilId={def.fossilId} emoji={def.emoji} emojiStyle={s.emoji} frame={{ width: cardWidth - 2 * spec.border, height: Math.round(metrics.height * spec.artRatio) }} />
         <View pointerEvents="none" style={[styles.category, { borderLeftColor: accent, maxWidth: cardWidth - inset - 5 },
           preview.mode === 'badge' && size !== 'full' && { bottom: 17 }]}>
           <Text allowFontScaling={false} adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1}
@@ -524,13 +524,13 @@ export function gameCardHeight(width: number): number {
 
 function categoryBadge(def: CardDef, full: boolean): [string, string] {
   const has = (tag: CardDef['tags'][number]) => def.tags.includes(tag);
-  if (has('mammal')) return [has('pack') ? (full ? 'Säuger · Rudel' : 'Säg/Rud') : 'Säuger', '#B4DEFF'];
+  if (has('pack')) return [full ? (has('mammal') ? 'Neutral · Rudel · Säuger' : 'Neutral · Rudel') : 'Rudel', '#FFDB94'];
+  if (has('mammal')) return ['Säuger', '#B4DEFF'];
   if (has('plant')) return ['Pflanze', '#B7ED8E'];
   if (has('marine')) return ['Meer', '#72E6E0'];
   if (has('flyer')) return ['Flieger', '#ECD0FF'];
-  if (has('pack')) return ['Rudel', '#FFBB91'];
-  if (has('herbivore')) return [full ? 'Pflanzenfresser' : 'Weide', '#DCE795'];
-  if (has('carnivore')) return [full ? 'Fleischfresser' : 'Jäger', '#FFAC95'];
+  if (has('herbivore')) return [full ? 'Neutral · Pflanzenfresser' : 'Neutral', '#FFDB94'];
+  if (has('carnivore')) return [full ? 'Neutral · Fleischfresser' : 'Neutral', '#FFDB94'];
   return ['Basis', '#FFE1A8'];
 }
 

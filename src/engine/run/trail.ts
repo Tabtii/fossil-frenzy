@@ -5,7 +5,6 @@ import type { ContentDB, MapNode } from '../types';
 const routes = {
   plant: ['thorn-wall','seed','root-net','equisetites'],
   mammal: ['ice-hunt','megaloceros','ovibos','glyptodon'],
-  pack: ['velociraptor','pounce','signal','sentinel'],
   sea: ['stenopterygius','plesiosaurus','placodus','tide-wall'],
   flyer: ['archaeopteryx','pteranodon','wind','bank'],
 } as const;

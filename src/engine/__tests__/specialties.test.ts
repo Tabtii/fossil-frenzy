@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { CONTENT as db } from '@/data';
 import { affinities, affinityPreview, polarity } from '../affinity';
 import { endTurn, getIntent, playCard, startCombat } from '../combat';
-import { deckIds, drops, fitsDeck, isRisk, setDeck, type Relic } from '../expedition';
+import { deckIds, drops, fitsDeck, isNeutral, isRisk, setDeck, type Relic } from '../expedition';
 import { availableNodes, createRun, digDeeper, enterNode, rollCardChoices } from '../run';
 import { rewardPool } from '../run/rewards';
 import { ERAS, type CombatState, type RunState } from '../types';
@@ -17,7 +17,7 @@ describe('specialist pools', () => {
       if (id === 'mammal') return c.era === 'eiszeit' && c.tags.includes('mammal');
       return c.tags.includes(id === 'sea' ? 'marine' : id);
     };
-    expect(rewardPool(db, id).every(c => matches(c.id))).toBe(true);
+    expect(rewardPool(db, id).every(c => matches(c.id) || isNeutral(c))).toBe(true);
     for (let seed = 0; seed < 24; seed++) {
       const run = setDeck(db, createRun(db, seed), id);
       expect(run.deck.every(c => matches(c.defId))).toBe(true);
@@ -30,14 +30,16 @@ describe('specialist pools', () => {
         for (const tier of ['normal', 'elite', 'boss'] as const) {
           const choices = rollCardChoices(db, era, tier, seed, 3, id).value;
           expect(new Set(choices).size).toBe(3);
-          expect(choices.every(matches)).toBe(true);
+          expect(choices.filter(k => isNeutral(db.cards[k]!))).toHaveLength(1);
+          expect(choices.filter(k => !isNeutral(db.cards[k]!) && matches(k))).toHaveLength(2);
           if (tier === 'boss') expect(choices.every(k => db.cards[k]?.rarity === 'rare')).toBe(true);
           if (tier !== 'normal') continue;
           const site: RunState = { ...run, act: ERAS.indexOf(era), screen: { type: 'dig', nodeId: 'site', choices } };
           const deep = digDeeper(db, site);
           if (deep.screen.type !== 'dig') throw new Error('left site');
           expect(new Set([...choices,...deep.screen.choices]).size).toBe(6);
-          expect(deep.screen.choices.every(matches)).toBe(true);
+          expect(deep.screen.choices.filter(k => isNeutral(db.cards[k]!))).toHaveLength(1);
+          expect(deep.screen.choices.filter(k => !isNeutral(db.cards[k]!) && matches(k))).toHaveLength(2);
           expect(deep.screen.choices.filter(k => db.cards[k]?.rarity === 'rare')).toHaveLength(1);
         }
       }

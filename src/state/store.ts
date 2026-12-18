@@ -262,7 +262,7 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
   if (!isNatural(act) || act >= ACT_COUNT) return null;
   if (!isNatural(hp) || !isNatural(maxHp) || maxHp <= 0 || hp > maxHp) return null;
   if (raw.relics !== undefined && !validRelics(raw.relics)) return null;
-  const deckId = deckIds.find(id => id === raw.deckId);
+  const deckId = raw.deckId === 'pack' ? 'classic' : deckIds.find(id => id === raw.deckId);
   if (!isMap(map, db) || !isStringArray(visited) || !isCardList(deck, db)) return null;
   const nodeIds = new Set(map.map((node) => node.id));
   // The path spans all acts, but only the current map is saved. Rebuild the

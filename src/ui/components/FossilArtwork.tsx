@@ -2,14 +2,21 @@ import { Image, type StyleProp, StyleSheet, Text, type TextStyle } from 'react-n
 
 import { FOSSIL_ARTWORK } from '../artwork';
 
+import firstScenes from '../illustrations/actions.json';
+import secondScenes from '../illustrations/actions2.json';
+
+const scenes: Readonly<Record<string, string>> = { ...firstScenes, ...secondScenes };
+
 export function hasFossilArtwork(fossilId: string | undefined): boolean {
   return fossilId !== undefined && Object.prototype.hasOwnProperty.call(FOSSIL_ARTWORK, fossilId);
 }
 
 /** Artwork never changes card effects or fossil discovery. */
-export function FossilArtwork({ fossilId, emoji, emojiStyle, frame }: {
-  fossilId?: string; emoji: string; emojiStyle?: StyleProp<TextStyle>; frame?: { width: number; height: number };
+export function FossilArtwork({ cardId, fossilId, emoji, emojiStyle, frame }: {
+  cardId?: string; fossilId?: string; emoji: string; emojiStyle?: StyleProp<TextStyle>; frame?: { width: number; height: number };
 }) {
+  const scene = cardId && scenes[cardId];
+  if (scene) return <Image accessible={false} source={{ uri: scene }} resizeMode="cover" style={StyleSheet.absoluteFill} />;
   const art = fossilId !== undefined && hasFossilArtwork(fossilId) ? FOSSIL_ARTWORK[fossilId] : undefined;
   if (!art) return <Text style={emojiStyle} allowFontScaling={false} accessible={false}>{emoji}</Text>;
   // The bundled portraits are square. Crop around each creature's head instead

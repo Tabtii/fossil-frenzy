@@ -59,17 +59,17 @@ export const EXPEDITION_CARDS: CardDef[] = [
     effects: [hit(10, group('marine', 6)), bleed(2)], upgrade: { effects: [hit(13, group('marine', 7)), bleed(2)] },
   },
   {
-    id: 'fur-ring', name: 'Schutzkreis', fossilId: 'ovibos', emoji: '🦬',
+    id: 'fur-ring', name: 'Herdenkreis', fossilId: 'ovibos', emoji: '🦬',
     era: 'eiszeit', type: 'defense', rarity: 'common', cost: 1, tags: ['mammal', 'herbivore'],
     effects: [guard(3, group('mammal', 5))], upgrade: { effects: [guard(5, group('mammal', 6))] },
   },
   {
-    id: 'ice-hunt', name: 'Eisjagd', fossilId: 'crocuta-spelaea', emoji: '🐾',
+    id: 'ice-hunt', name: 'Hatz im Eis', fossilId: 'crocuta-spelaea', emoji: '🐾',
     era: 'eiszeit', type: 'attack', rarity: 'uncommon', cost: 1, tags: ['mammal', 'carnivore', 'pack'],
     effects: [hit(5), wound(4)], upgrade: { effects: [hit(7), wound(5)] },
   },
   {
-    id: 'stampede', name: 'Stampede', fossilId: 'mammuthus', emoji: '🦣',
+    id: 'stampede', name: 'Mammutsturm', fossilId: 'mammuthus', emoji: '🦣',
     era: 'eiszeit', type: 'attack', rarity: 'rare', cost: 2, tags: ['mammal', 'herbivore'],
     effects: [hit(8, group('mammal', 7)), shell(6)], upgrade: { effects: [hit(11, group('mammal', 8)), shell(7)] },
   },
