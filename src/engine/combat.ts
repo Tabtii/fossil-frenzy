@@ -7,6 +7,7 @@ import {
   BASE_ENERGY,
   beginAction,
   checkCombatEnd,
+  dealDamage,
   getCardDef,
   getEnemyDef,
   rejectAction,
@@ -166,7 +167,12 @@ export function endTurn(db: ContentDB, state: CombatState): CombatState {
   if (d.phase !== 'player') return d;
 
   // 3. Next player turn.
-  d.player.block = 0;
+  if (d.terrain === 'ash') {
+    dealDamage(d, 'player', 2, 'terrain', true);
+    dealDamage(d, 'enemy', 2, 'terrain', true);
+    if (checkCombatEnd(d)) return d;
+  }
+  d.player.block = d.terrain === 'freeze' ? Math.min(6, d.player.block) : 0;
   tickBleed(d, 'player');
   if (checkCombatEnd(d)) return d;
   d.turn += 1;

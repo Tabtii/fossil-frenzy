@@ -11,8 +11,9 @@ const LESSONS = [
   ['06', 'Wähle deine erste Spur', 'Jeder Startort tauscht eine deiner zehn Karten aus. Vergleiche die Wege, bevor du dich entscheidest. Die neue Karte bleibt bis zum Ende der Expedition.'],
   ['07', 'Lies das Gelände', 'Jeder Kampf hat eine eigene Regel. Tippe unter den Kartenstapeln auf den Namen des Geländes. Bosse aktivieren ihre Regel erst, wenn sie einen Zug mit höchstens der Hälfte ihrer LP beginnen.'],
   ['08', 'Relikte bergen', 'Wähle ein Relikt. Eliten bieten eine sichere Option, Bosse zwei. Risiko-Relikte haben einen Nachteil und sind nie vorausgewählt. Auch wenn du die Karte überspringst, erhältst du das markierte Relikt. Das Reliktbuch auf der Karte zeigt deine Funde.'],
-  ['09', 'Meistere jedes Deck', 'Siege zählen pro Deck getrennt für Normal und Einschlag. Bei Einschlag gewinnt der Gegner in Zug 4, 7, 10 und danach alle drei Züge erneut 1 Stärke.'],
-  ['10', 'Jeder Fund bleibt', 'Eine Niederlage beendet die Expedition. Dein Fossilienbuch und entdeckte Karten bleiben erhalten. Zurück zum Lager pausiert nur: Du kannst später weiterspielen.'],
+  ['09', 'Bernstein und Fundorte', 'Nach Etage 2 und 4 kannst du den Fundort über die goldene Schaltfläche auf der Karte besuchen. Auf Etage 3 handelt ein Händler mit Karten und Relikten oder entfernt eine Karte. Du startest mit 12 Bernstein. Siege bringen 10, Eliten 18 und Bosse 25. Rote Naturgefahren bringen 6 extra.'],
+  ['10', 'Meistere jedes Deck', 'Siege zählen pro Deck getrennt für Normal und Einschlag. Bei Einschlag gewinnt der Gegner in Zug 4, 7, 10 und danach alle drei Züge erneut 1 Stärke.'],
+  ['11', 'Jeder Fund bleibt', 'Eine Niederlage beendet die Expedition. Dein Fossilienbuch und entdeckte Karten bleiben erhalten. Zurück zum Lager pausiert nur: Du kannst später weiterspielen.'],
 ] as const;
 
 export function GuideLessons() {

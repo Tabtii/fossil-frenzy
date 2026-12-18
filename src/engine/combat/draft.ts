@@ -51,7 +51,7 @@ export function combatant(d: Draft, side: Side): Combatant {
  * `pierce`. HP is clamped at 0. The event's `amount` is the damage that got
  * through block (it may exceed the remaining HP), `blocked` what block absorbed.
  */
-export function dealDamage(d: Draft, target: Side, amount: number, source: Side | 'bleed', pierce: boolean): void {
+export function dealDamage(d: Draft, target: Side, amount: number, source: Side | 'bleed' | 'terrain', pierce: boolean): void {
   const c = combatant(d, target);
   const damage = Math.max(0, amount);
   const blocked = pierce ? 0 : Math.min(c.block, damage);

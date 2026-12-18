@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { siteFor } from '@/engine/sites';
 import { terrainFor } from '@/engine/terrain';
 import type { Era, MapNode } from '@/engine/types';
 import { colors, radii } from '@/ui';
@@ -97,6 +98,7 @@ export const ExpeditionMap = memo(function ExpeditionMap({
           <MapNodeButton
             key={node.id}
             node={node}
+            site={siteFor(seed,act,node)}
             terrain={terrainFor(seed, act, node)}
             state={nodeState(mapState, node.id)}
             x={placement.x}

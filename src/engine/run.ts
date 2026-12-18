@@ -2,7 +2,8 @@ import { validEvolution } from './evolution';
 import { drops, isNeutral, type Relic } from './expedition';
 import { canPlay, endTurn, playCard, startCombat } from './combat';
 import { trailCard } from './run/trail';
-import { terrainFor } from './terrain';
+import { addCard } from './sites';
+import { hazard, terrainFor } from './terrain';
 import { deriveSeed, nextFloat, shuffle } from './rng';
 import { eraForAct, generateActMap } from './run/map';
 import { MAX_HP_GAIN, REWARD_CHOICES, rewardPool, rollCardChoices } from './run/rewards';
@@ -97,11 +98,6 @@ function damageToEnemy(before: CombatState, after: CombatState): number {
   return total;
 }
 
-function addCard(run: RunState, defId: string): Pick<RunState, 'deck' | 'nextUid'> {
-  const card: CardInstance = { uid: `c${run.nextUid}`, defId, upgraded: false };
-  return { deck: [...run.deck, card], nextUid: run.nextUid + 1 };
-}
-
 export function createRun(db: ContentDB, seed: number): RunState {
   const runSeed = seed >>> 0;
   const deck: CardInstance[] = db.starterDeck.map((defId, index) => ({
@@ -110,6 +106,7 @@ export function createRun(db: ContentDB, seed: number): RunState {
     upgraded: false,
   }));
   return {
+    amber: 12,
     seed: runSeed,
     rngState: deriveSeed(runSeed, RUN_SALT),
     act: 0,
@@ -140,7 +137,7 @@ export function availableNodes(run: RunState): MapNode[] {
 export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunState {
   const node = availableNodes(run).find((candidate) => candidate.id === nodeId);
   if (!node) return run;
-  const moved = { ...run, currentNodeId: node.id, visited: [...run.visited, node.id] };
+  const moved = { ...run, bought: [], currentNodeId: node.id, visited: [...run.visited, node.id] };
 
   switch (node.type) {
     case 'fight':
@@ -235,6 +232,8 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
   const tier = tierOfNode(getNode(run, nodeId));
   const relicChoices = drops(run, tier, db);
   const maxHpGain = MAX_HP_GAIN[tier];
+  const amberGain = ({normal:10, elite:18, boss:25})[tier] + (hazard(combat.terrain) ? 6 : 0);
+  const hatched = run.egg?.wins === 1 ? run.egg.id : undefined;
   const maxHp = run.maxHp + maxHpGain;
   const hp = Math.max(1, Math.min(maxHp, combat.player.hp + maxHpGain));
   const enemy = db.enemies[combat.enemy.defId];
@@ -245,10 +244,15 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
     rngState: roll.state,
     hp,
     maxHp,
+    amber: (run.amber ?? 0) + amberGain,
+    ...(run.egg ? {egg: hatched ? undefined : {...run.egg, wins: run.egg.wins - 1}} : {}),
+    ...(hatched ? addCard(run, hatched) : {}),
     screen: {
       type: 'reward',
       nodeId,
       reward: {
+        amberGain,
+        ...(hatched ? {hatched} : {}),
         ...(relicChoices.length ? { relicChoices } : {}),
         choices: roll.value,
         fossilsFound: enemy ? [enemy.fossilId] : [],

@@ -1,3 +1,5 @@
+import { currentSite, sites } from '@/engine/sites';
+import { SiteSheet } from './components/SiteSheet';
 import { DECKS } from '@/engine/expedition';
 import { DeckPicker, RelicBook } from '@/features/ExpeditionKit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -41,6 +43,7 @@ export function MapScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hard, setHard] = useState<boolean | undefined>();
   const [choosing, setChoosing] = useState(false);
+  const [visit, setVisit] = useState(false);
   const [book, setBook] = useState(false);
   const [deckOpen, setDeckOpen] = useState(false);
 
@@ -107,6 +110,7 @@ export function MapScreen() {
 
   if (run === null) return <Screen />;
 
+  const site = currentSite(run);
   const start = act === 0 && !run.visited.length && run.screen.type === 'map';
   const selectedNode = selectedId !== null ? (nodes.find((node) => node.id === selectedId) ?? null) : null;
   const selectedState = selectedNode ? nodeState(mapState, selectedNode.id) : 'unreachable';
@@ -136,6 +140,10 @@ export function MapScreen() {
       footer={
         <View style={[styles.footer, { paddingHorizontal: gutter }]}>
           <View style={{ flexDirection: 'row', gap: 8 }}>
+            {!start && (site ? <Pressable accessibilityRole="button" onPress={()=>setVisit(true)} testID="open-site"
+              style={[styles.kit,{borderColor:colors.accent,backgroundColor:colors.accentSoft}]}>
+              <AppText variant="label" tone="accent">{sites[site][1]} · {run.amber??0} Bernstein ›</AppText>
+            </Pressable> : <View style={styles.kit}><AppText variant="label" tone="accent">{run.amber??0} Bernstein</AppText></View>)}
             {start && <Pressable accessibilityRole="button" onPress={() => setChoosing(true)} testID="change-deck" style={styles.kit}>
               <AppText variant="label" tone="accent">Deck · {DECKS[run.deckId ?? 'classic'].name} ›</AppText>
             </Pressable>}
@@ -144,7 +152,8 @@ export function MapScreen() {
             </Pressable>
           </View>
           <AppText variant="caption" tone="secondary" align="center" accessibilityLiveRegion="polite">
-            {run.impact ? 'Einschlag · ' : ''}{hint}
+            {run.egg ? `Ei · ${run.egg.wins === 1 ? '1 Sieg' : run.egg.wins+' Siege'} bis zum Schlüpfen · ` : run.impact ? 'Einschlag · ' : ''}
+            {site && !run.bought?.length ? 'Besuche den Fundort vor dem Weiterziehen.' : hint}
           </AppText>
           <MapLegend />
         </View>
@@ -177,6 +186,7 @@ export function MapScreen() {
       <DeckPicker visible={start && (choosing || !run.deckId)} active={run.deckId ?? 'classic'} reduce={reduceMotion}
         wins={impact ? impactWins : deckWins} impact={impact} toggle={() => setHard(!impact)}
         pick={id => { selectDeck(id, impact); setHard(undefined); setChoosing(false); }} />
+      {visit && site && <SiteSheet run={run} close={()=>setVisit(false)} reduced={reduceMotion}/>}
       <RelicBook active={run.relics ?? []} seen={relicsSeen} visible={book} reduce={reduceMotion} close={() => setBook(false)} />
       <NodeSheet
         deckId={run.deckId}

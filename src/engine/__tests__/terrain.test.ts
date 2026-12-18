@@ -88,3 +88,33 @@ describe('expedition terrain', () => {
     expect(endTurn(CONTENT, next).energy).toBe(2);
   });
 });
+
+describe('natural hazards', () => {
+  it('lets both sides benefit from frost and caps carried block', () => {
+    const c = deal('freeze');
+    expect(c.enemy.block).toBe(4);
+    c.player.block = 80;
+    const next = endTurn(CONTENT, c);
+    expect(next.player.block).toBe(6);
+    expect(next.enemy.block).toBeGreaterThanOrEqual(4);
+    expect(c.player.block).toBe(80);
+  });
+
+  it('grants strength to both sides from turn two', () => {
+    const c = deal('oxygen');
+    expect(c.player.statuses.strength ?? 0).toBe(0);
+    const next = endTurn(CONTENT, c);
+    expect(next.player.statuses.strength).toBe(1);
+    expect(next.enemy.statuses.strength).toBe(1);
+  });
+
+  it('applies volcanic damage through block and awards ties to the player', () => {
+    const c = deal('ash');
+    c.player.block = 80;
+    c.enemy.hp = c.player.hp = 2;
+    const next = endTurn(CONTENT, c);
+    expect(next.player.hp).toBe(0);
+    expect(next.enemy.hp).toBe(0);
+    expect(next.phase).toBe('won');
+  });
+});

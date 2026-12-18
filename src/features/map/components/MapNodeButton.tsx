@@ -10,7 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import type { Terrain } from '@/engine/terrain';
+import { sites, type Site } from '@/engine/sites';
+import { hazard, type Terrain } from '@/engine/terrain';
 import { regions } from '@/features/terrain';
 import type { Era, MapNode } from '@/engine/types';
 import { colors, eraColors, fontScale, glow, radii } from '@/ui';
@@ -18,6 +19,7 @@ import { colors, eraColors, fontScale, glow, radii } from '@/ui';
 import { nodeAccessibilityHint, nodeAccessibilityLabel, type NodeState } from '../mapModel';
 
 export interface MapNodeButtonProps {
+  site?: Site;
   terrain?: Terrain;
   node: MapNode;
   state: NodeState;
@@ -70,6 +72,7 @@ function PulseRing({ size, reduceMotion }: { size: number; reduceMotion: boolean
 export const MapNodeButton = memo(function MapNodeButton({
   node,
   terrain,
+  site,
   state,
   x,
   y,
@@ -89,7 +92,7 @@ export const MapNodeButton = memo(function MapNodeButton({
       {state === 'available' ? <PulseRing size={size} reduceMotion={reduceMotion} /> : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={nodeAccessibilityLabel(node, state) + (terrain ? `, ${regions[terrain].name}` : '')}
+        accessibilityLabel={nodeAccessibilityLabel(node, state) + (site ? ', danach '+sites[site][0] : '') + (terrain ? `, ${regions[terrain].name}` : '')}
         accessibilityHint={nodeAccessibilityHint(state)}
         accessibilityState={{ selected: state === 'current' }}
         onPress={handlePress}
@@ -107,9 +110,12 @@ export const MapNodeButton = memo(function MapNodeButton({
         <View style={[styles.inset, state === 'available' && { borderColor: colors.cardFrameDeep }]} />
         <FieldMark name={node.type} size={iconSize} ink={state === 'available' ? colors.onAccent : undefined} />
       </Pressable>
+      {site && state !== 'visited' && state !== 'unreachable' && <View pointerEvents="none" style={styles.site}>
+        <Text style={styles.siteText} numberOfLines={1} maxFontSizeMultiplier={1.1}>{sites[site][1]}</Text>
+      </View>}
       {terrain && state !== 'unreachable' && state !== 'visited' ? (
         <View pointerEvents="none" style={[styles.tag, { top: size - 4 }]}>
-          <Text style={styles.tagText} numberOfLines={1} maxFontSizeMultiplier={1.1} accessible={false}>{regions[terrain].name}</Text>
+          <Text style={[styles.tagText,hazard(terrain) && {color:colors.danger,borderColor:colors.danger}]} numberOfLines={1} maxFontSizeMultiplier={1.1} accessible={false}>{regions[terrain].name}</Text>
         </View>
       ) : null}
       {state === 'visited' || state === 'current' ? (
@@ -129,6 +135,8 @@ export const MapNodeButton = memo(function MapNodeButton({
 const BADGE = 22;
 
 const styles = StyleSheet.create({
+  site:{position:'absolute',top:-11,alignItems:'center',width:68},
+  siteText:{fontSize:11,lineHeight:16,fontWeight:'700',backgroundColor:colors.cardFrameDeep,color:colors.accent,paddingHorizontal:5,borderRadius:5},
   tag: { position: 'absolute', width: 68, alignItems: 'center' },
   tagText: { fontSize: 11, lineHeight: 16, fontWeight: '700', color: colors.text, backgroundColor: colors.backgroundDeep, borderColor: colors.cardFrame, borderWidth: 1, borderRadius: radii.sm, paddingHorizontal: 5 },
   anchor: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },

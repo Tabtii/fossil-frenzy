@@ -188,7 +188,7 @@ export type Side = 'player' | 'enemy';
 /** Events emitted by the last action, consumed by the UI for feedback. */
 export type CombatEvent =
   | { type: 'cardPlayed'; uid: string; defId: string }
-  | { type: 'damage'; target: Side; amount: number; blocked: number; source: Side | 'bleed' }
+  | { type: 'damage'; target: Side; amount: number; blocked: number; source: Side | 'bleed' | 'terrain' }
   | { type: 'block'; target: Side; amount: number }
   | { type: 'heal'; target: Side; amount: number }
   | { type: 'status'; target: Side; status: StatusId; amount: number }
@@ -264,6 +264,8 @@ export interface MapNode {
 }
 
 export interface CardReward {
+  amberGain?: number;
+  hatched?: string;
   relicChoices?: Relic[];
   /** Card def ids to choose from (usually 3). */
   choices: string[];
@@ -293,6 +295,9 @@ export interface RunStats {
 }
 
 export interface RunState {
+  amber?: number;
+  bought?: import('./sites').Service[];
+  egg?: import('./sites').Egg;
   impact?: boolean;
   relics?: Relic[];
   deckId?: DeckId;

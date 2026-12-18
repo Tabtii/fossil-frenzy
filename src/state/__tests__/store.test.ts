@@ -672,3 +672,16 @@ it('continues a legacy pack run with classic offers and the existing cards', () 
   expect(restored?.deckId).toBe('classic');
   expect(restored?.deck).toEqual(deck);
 });
+
+it('restores spent amber, purchases and incubation while accepting pre-trader saves', () => {
+  const run = createRun(CONTENT, SEED);
+  const id = run.map.find(n => n.floor === 2)!.id;
+  const saved = { ...run, currentNodeId: id, visited: [id], amber: 0, bought: ['remove'],
+    egg: { id: 'frost', wins: 1 } };
+  expect(sanitizeRun(JSON.parse(JSON.stringify(saved)))).toMatchObject(saved);
+  expect(sanitizeRun({ ...run, amber: undefined })).not.toBeNull();
+  const invalid = sanitizeRun({ ...saved, amber: -10, egg: { id: 'missing', wins: 0 } });
+  expect(invalid).not.toBeNull();
+  expect(invalid?.egg).toBeUndefined();
+  expect(invalid?.amber).toBeUndefined();
+});

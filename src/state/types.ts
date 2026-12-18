@@ -14,6 +14,7 @@ export interface GameStore {
   /** Drops the current run without counting it as won. */
   abandonRun: () => void;
 
+  visit: (choice: import('@/engine/sites').Visit) => void;
   selectDeck: (id: DeckId, impact?: boolean) => void;
   enterNode: (nodeId: string) => void;
   playCard: (uid: string) => void;

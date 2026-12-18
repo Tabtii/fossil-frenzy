@@ -45,6 +45,9 @@ export function RewardScreen() {
 
   const intro = (
     <View style={styles.intro}>
+      {!!screen.reward.amberGain && <AppText tone="accent" variant="bodyStrong">+{screen.reward.amberGain} Bernstein · Vorrat {run.amber}</AppText>}
+      {screen.reward.hatched && <AppText tone="success">Das Ei ist geschlüpft! {CONTENT.cards[screen.reward.hatched]?.name} ist jetzt in deinem Deck.</AppText>}
+      {run.egg && <AppText tone="secondary">Ei · Noch {run.egg.wins === 1 ? 'ein Sieg' : run.egg.wins+' Siege'} bis zum Schlüpfen</AppText>}
       {relicChoices.length > 0 && (
         <>
           <AppText variant="subheading" tone="accent">{isBoss ? 'Wähle ein Bossrelikt' : 'Wähle ein Eliterelikt'}</AppText>

@@ -1,5 +1,6 @@
 import { validEvolution } from '@/engine/evolution';
 import { deckIds, setDeck, validRelics } from '@/engine/expedition';
+import { services, visitSite } from '@/engine/sites';
 import { TERRAINS } from '@/engine/terrain';
 import { trailCard } from '@/engine/run/trail';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -227,6 +228,8 @@ function isScreen(value: unknown, db: ContentDB, nodeIds: Set<string>): value is
       return (
         hasNode &&
         isRecord(reward) &&
+        (reward.amberGain === undefined || isNatural(reward.amberGain)) &&
+        (reward.hatched === undefined || (typeof reward.hatched === 'string' && hasContent(db.cards, reward.hatched))) &&
         (reward.relicChoices === undefined || validRelics(reward.relicChoices)) &&
         isCardChoices(reward.choices, db) &&
         isStringArray(reward.fossilsFound) &&
@@ -299,6 +302,11 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
     ? [...new Set(raw.newFossils.filter((id) => hasContent(db.fossils, id)))]
     : undefined;
   return {
+    ...(isNatural(raw.amber) && Number.isSafeInteger(raw.amber) ? {amber:raw.amber} : {}),
+    ...(isStringArray(raw.bought) ? {bought: services.filter(k => (raw.bought as string[]).includes(k))} : {}),
+    ...(isRecord(raw.egg) && typeof raw.egg.id === 'string' && hasContent(db.cards,raw.egg.id) &&
+      isNatural(raw.egg.wins) && raw.egg.wins >= 1 && raw.egg.wins <= 3 ?
+      {egg:{id:raw.egg.id,wins:raw.egg.wins}} : {}),
     ...(typeof raw.impact === 'boolean' ? { impact: raw.impact } : {}),
     ...(deckId ? { deckId } : {}),
     ...(raw.relics ? { relics: raw.relics } : {}),
@@ -518,6 +526,12 @@ export const useGameStore = create<GameStore>()(
             },
           ),
 
+        visit: (choice) => applyRun('visit', run => visitSite(CONTENT,run,choice), (meta,next) => {
+          if (choice.service === 'card') return discoverCard(meta,next.deck[next.deck.length-1]!.defId);
+          if (choice.service === 'relic') return {...meta, relicsSeen:[...new Set([...(meta.relicsSeen ?? []),...(next.relics ?? [])])]};
+          return meta;
+        }),
+
         playCard: (uid) => applyRun('playCard', (run) => runPlayCard(CONTENT, run, uid)),
 
         endTurn: () => applyRun('endTurn', (run) => runEndTurn(CONTENT, run)),
@@ -526,10 +540,12 @@ export const useGameStore = create<GameStore>()(
           applyRun(
             'resolveCombat',
             (run) => engineResolveCombat(CONTENT, run),
-            (meta, next) =>
-              next.screen.type === 'reward'
-                ? discoverFossils(meta, next.screen.reward.fossilsFound, nowIso())
-                : meta,
+            (meta, next) => {
+              if (next.screen.type !== 'reward') return meta;
+              const reward = next.screen.reward;
+              const progress = discoverFossils(meta,reward.fossilsFound,nowIso());
+              return reward.hatched ? discoverCard(progress,reward.hatched) : progress;
+            },
           ),
 
         chooseCardReward: (defId, choice) =>

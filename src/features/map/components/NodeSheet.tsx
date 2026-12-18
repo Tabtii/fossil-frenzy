@@ -7,7 +7,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { describeCard } from '@/engine/describe';
 import { trailCard } from '@/engine/run/trail';
-import { terrainFor } from '@/engine/terrain';
+import { sites, siteFor } from '@/engine/sites';
+import { hazard, terrainFor } from '@/engine/terrain';
 import { regions } from '@/features/terrain';
 import { CONTENT } from '@/data';
 import type { MapNode } from '@/engine/types';
@@ -35,6 +36,7 @@ export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, stat
     setShown({ node, state });
   }
   const info = shown ? nodeSheetInfo(CONTENT, shown.node, shown.state) : null;
+  const site = shown && siteFor(seed,act,shown.node);
   const trait = bossTrait(shown?.node.enemyId);
   const terrain = shown && terrainFor(seed, act, shown.node);
   const trail = shown && trailCard(CONTENT, seed, act, shown.node, deckId);
@@ -100,6 +102,11 @@ export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, stat
               <AppText>{trait.rule}</AppText>
             </View>
           )}
+          {site && <View style={styles.enemyText}>
+            <AppText tone="accent" variant="bodyStrong">Danach · {sites[site][0]}</AppText>
+            <AppText variant="caption">{sites[site][2]}</AppText>
+          </View>}
+          {terrain && hazard(terrain) && <AppText color={colors.danger}>Naturgefahr · +6 Bernstein bei Sieg</AppText>}
           {terrain ? (
             <View style={styles.enemyText} testID="node-terrain">
               <AppText variant="subheading" tone="accent">
