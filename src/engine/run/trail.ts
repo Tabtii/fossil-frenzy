@@ -3,6 +3,8 @@ import { deriveSeed } from '../rng';
 import type { ContentDB, MapNode } from '../types';
 
 const routes = {
+  carnivore: ['hunt-leap','hunt-cry','hunt-fish','hunt-bite'],
+  herbivore: ['herd-tail','herd-sun','herd-wall','herd-horn'],
   plant: ['thorn-wall','seed','root-net','equisetites'],
   mammal: ['ice-hunt','megaloceros','ovibos','glyptodon'],
   sea: ['stenopterygius','plesiosaurus','placodus','tide-wall'],

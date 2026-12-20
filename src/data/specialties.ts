@@ -24,7 +24,8 @@ function card(era: Era, rarity: Rarity, id: string, name: string, fossilId: stri
     tags.push('carnivore');
     if (era === 'eiszeit') tags.push('mammal');
   }
-  return { id, name, fossilId, era, type, cost, tags, rarity, effects, upgrade: { effects: upgrade }, exhaust,
+  const specialist = tag === 'carnivore' || tag === 'herbivore' ? tag : undefined;
+  return { specialist, id, name, fossilId, era, type, cost, tags, rarity, effects, upgrade: { effects: upgrade }, exhaust,
     emoji: tag === 'plant' ? '🌿' : tag === 'marine' ? '🌊' : tag === 'flyer' ? '🪽' : '🐾' };
 }
 
@@ -68,4 +69,16 @@ export const SPECIALTIES: CardDef[] = [
   card('eiszeit','uncommon','sentinel','Rudelwache','crocuta-spelaea','pack','defense',1,[guard(4),ifBleeding(guard(4))],[guard(5),ifBleeding(guard(6))]),
   card('eiszeit','rare','avalanche','Lawinenstoß','coelodonta','mammal','attack',2,[hit(12),status('weak',2)],[hit(16),status('weak',2)]),
   card('eiszeit','rare','alpha','Leithyäne','crocuta-spelaea','pack','support',1,[status('strength',1),draw(2)],[status('strength',2),draw(2)],true),
+  card('trias','common','hunt-cut','Reißklaue','coelophysis','carnivore','attack',1,[hit(4),status('bleed',1)],[hit(6),status('bleed',2)]),
+  card('trias','common','hunt-stalk','Anpirschen','herrerasaurus','carnivore','defense',1,[guard(5),ifBleeding(guard(2))],[guard(7),ifBleeding(guard(3))]),
+  card('jura','uncommon','hunt-leap','Jagdsprung','allosaurus','carnivore','attack',1,[hit(6),ifBleeding(hit(4))],[hit(8),ifBleeding(hit(6))]),
+  card('jura','uncommon','hunt-cry','Kammruf','dilophosaurus','carnivore','support',1,[status('weak',1),ifBleeding(draw(2))],[status('weak',2),ifBleeding(draw(2))]),
+  card('kreide','rare','hunt-bite','Knochenbrecher','tyrannosaurus','carnivore','attack',2,[hit(13),ifBleeding(status('vulnerable',2))],[hit(17),ifBleeding(status('vulnerable',2))]),
+  card('kreide','rare','hunt-fish','Flussjagd','spinosaurus','carnivore','attack',1,[dive(7),ifBleeding(energy(1))],[dive(10),ifBleeding(energy(1))]),
+  card('trias','common','herd-rush','Ansturm','plateosaurus','herbivore','attack',1,[hit(5),ifGuarded(hit(3))],[hit(7),ifGuarded(hit(4))]),
+  card('trias','common','herd-stand','Breiter Stand','plateosaurus','herbivore','defense',1,[guard(6)],[guard(9)]),
+  card('jura','uncommon','herd-tail','Stachelpendel','kentrosaurus','herbivore','attack',1,[hit(6),ifGuarded(status('weak',1))],[hit(9),ifGuarded(status('weak',1))]),
+  card('jura','uncommon','herd-sun','Sonnenplatten','stegosaurus','herbivore','defense',1,[ifGuarded(draw(1)),guard(7)],[ifGuarded(draw(2)),guard(8)]),
+  card('kreide','rare','herd-horn','Dreihornstoß','triceratops','herbivore','attack',2,[hit(11),ifGuarded(hit(4,2))],[hit(14),ifGuarded(hit(5,2))]),
+  card('kreide','rare','herd-wall','Panzerkeule','ankylosaurus','herbivore','defense',2,[guard(13),{type:'riposte',amount:6}],[guard(16),{type:'riposte',amount:9}]),
 ];

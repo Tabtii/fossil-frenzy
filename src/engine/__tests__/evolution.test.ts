@@ -7,6 +7,7 @@ import { evolve, hasEvolution } from '../evolution';
 import { DECKS } from '../expedition';
 import { buildHandEntries } from '@/features/battle/hand';
 import { summarizePile } from '@/features/battle/piles';
+import third from '@/ui/illustrations/paths3.json';
 import scenes from '@/ui/illustrations/evolution.json';
 import more from '@/ui/illustrations/evolution2.json';
 
@@ -19,9 +20,9 @@ it('has two illustrated paths for all starters without adding reward cards', () 
   const keys = [...db.starterDeck, ...Object.values(DECKS).flatMap(d=>d.cards)];
   expect(keys.every(hasEvolution)).toBe(true);
   const defs = Object.values(db.cards).filter(d=>hasEvolution(d.id));
-  expect(defs).toHaveLength(24);
+  expect(defs).toHaveLength(28);
   const ids = defs.flatMap(d=>[evolve(d,'force').scene,evolve(d,'instinct').scene]);
-  expect(ids.sort()).toEqual(Object.keys({...scenes,...more}).sort());
+  expect(ids.sort()).toEqual(Object.keys({...scenes,...more,...third}).sort());
 });
 
 it.each(bosses)('keeps %s damage preview and enemy turn consistent',enemy=>{

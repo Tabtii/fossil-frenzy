@@ -526,6 +526,8 @@ export function gameCardHeight(width: number): number {
 
 function categoryBadge(def: CardDef, full: boolean): [string, string] {
   const has = (tag: CardDef['tags'][number]) => def.tags.includes(tag);
+  if (def.specialist === 'carnivore') return [full ? 'Fleischfresser' : 'Jagd', '#FFAB90'];
+  if (def.specialist === 'herbivore') return [full ? 'Pflanzenfresser' : 'Herde', '#C7E79D'];
   if (has('pack')) return [full ? (has('mammal') ? 'Neutral · Rudel · Säuger' : 'Neutral · Rudel') : 'Rudel', '#FFDB94'];
   if (has('mammal')) return ['Säuger', '#B4DEFF'];
   if (has('plant')) return ['Pflanze', '#B7ED8E'];

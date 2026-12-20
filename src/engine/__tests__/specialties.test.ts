@@ -101,3 +101,21 @@ describe('risk relics', () => {
     expect([c.enemy.block,c.energy,c.hand.length]).toEqual([6,4,8]);
   });
 });
+
+describe('dinosaur openers', () => {
+  it('uses the first cut to strengthen the next defensive card', () => {
+    const c = fight([], 'hunt-cut');
+    c.hand[1]!.defId = 'hunt-stalk';
+    expect(play(play(c)).player.block).toBe(7);
+    expect(play(fight([], 'hunt-stalk')).player.block).toBe(5);
+  });
+  it('adds a second hit after building block', () => {
+    const c = fight([], 'herd-stand');
+    c.hand[1]!.defId = 'herd-rush';
+    expect(play(play(c)).enemy.hp).toBe(play(fight([], 'herd-rush')).enemy.hp - 3);
+  });
+  it('applies both sides of the obsidian tooth to the correct opener', () => {
+    expect(play(fight(['obsidian'], 'hunt-cut')).energy).toBe(3);
+    expect(play(fight(['obsidian'], 'herd-stand')).enemy.statuses.strength).toBe(1);
+  });
+});

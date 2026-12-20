@@ -6,6 +6,10 @@ import type { CardDef, CombatState, ContentDB, EnemyTier, RunState } from './typ
 
 export const DECKS = {
   classic: { name: 'Klassisch', art: 'eoraptor', hint: 'Fünf schnelle Angriffe, vier Schilde und ein schwerer Biss.', cards: [] },
+  carnivore: { name: 'Fleischfresser', art: 'tyrannosaurus', hint: 'Öffne mit Reißklaue. Blutende Gegner geben dir stärkere Folgeangriffe und mehr Block.',
+    cards: ['hunt-cut','hunt-cut','hunt-cut','hunt-cut','hunt-cut','hunt-stalk','hunt-stalk','hunt-stalk','hunt-stalk','hunt-stalk'] },
+  herbivore: { name: 'Pflanzenfresser', art: 'triceratops', hint: 'Baue zuerst 5 Block auf. Dann trifft dein Ansturm doppelt.',
+    cards: ['herd-rush','herd-rush','herd-rush','herd-rush','herd-rush','herd-stand','herd-stand','herd-stand','herd-stand','herd-stand'] },
   plant: { name: 'Pflanzen', art: 'equisetites', hint: 'Schütze dich mit Borke und nutze Block für stärkere Angriffe.',
     cards: ['reed-cut','reed-cut','reed-cut','reed-cut','seed','bark','bark','bark','bark','equisetites'] },
   mammal: { name: 'Säugetiere', art: 'mammuthus', hint: 'Eiszeit. Baue eine Herde auf und nutze den Herdenkreis.',
@@ -20,12 +24,14 @@ export const deckIds = Object.keys(DECKS) as DeckId[];
 
 // Neutral is a draft category. Keep biological tags for combat and relics.
 export function isNeutral(card: CardDef): boolean {
+  if (card.specialist) return false;
   return card.tags.includes('pack') || !card.tags.some(t =>
     t === 'plant' || t === 'marine' || t === 'flyer' || t === 'mammal');
 }
 
 export function fitsDeck(card: CardDef, id?: DeckId): boolean {
   if (!id || id === 'classic') return true;
+  if (id === 'carnivore' || id === 'herbivore') return card.specialist === id;
   return card.tags.includes(id === 'sea' ? 'marine' : id) && (id !== 'mammal' || card.era === 'eiszeit');
 }
 
@@ -39,6 +45,8 @@ export function setDeck(db: ContentDB, run: RunState, id: DeckId, impact = !!run
 }
 
 export const RELICS = {
+  ruby: affinities.ruby.entry, ribs: affinities.ribs.entry,
+  obsidian: affinities.obsidian.entry, jade: affinities.jade.entry,
   crown: affinities.crown.entry, kelp: affinities.kelp.entry, talon: affinities.talon.entry,
   pollen: affinities.pollen.entry, wing: affinities.wing.entry, glacier: affinities.glacier.entry,
   thorn: affinities.thorn.entry, howl: affinities.howl.entry, current: affinities.current.entry, sky: affinities.sky.entry,

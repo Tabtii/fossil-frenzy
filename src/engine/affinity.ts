@@ -18,6 +18,10 @@ function affinity(name: string, tier: 'elite' | 'boss', plus: CardTag, gain: Eff
 }
 
 export const affinities = {
+  ruby: affinity('Rubinkralle', 'elite', 'carnivore', 'wound', 'herbivore', 'shield'),
+  ribs: affinity('Goldrippen', 'elite', 'herbivore', 'armor', 'carnivore', 'loss'),
+  obsidian: affinity('Obsidianzahn', 'boss', 'carnivore', 'energy', 'herbivore', 'rage'),
+  jade: affinity('Jadepanzer', 'boss', 'herbivore', 'draw', 'pack', 'rage'),
   crown: affinity('Frostkrone', 'elite', 'mammal', 'armor', 'plant', 'shield'),
   kelp: affinity('Tangspirale', 'elite', 'marine', 'draw', 'flyer', 'loss'),
   talon: affinity('Jagdzeichen', 'elite', 'pack', 'wound', 'marine', 'shield'),

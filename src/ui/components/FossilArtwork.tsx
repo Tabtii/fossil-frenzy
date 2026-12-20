@@ -2,12 +2,14 @@ import { Image, type StyleProp, StyleSheet, Text, type TextStyle } from 'react-n
 
 import { FOSSIL_ARTWORK } from '../artwork';
 
+import actions3 from '../illustrations/actions3.json';
+import paths3 from '../illustrations/paths3.json';
 import paths from '../illustrations/evolution.json';
 import morePaths from '../illustrations/evolution2.json';
 import firstScenes from '../illustrations/actions.json';
 import secondScenes from '../illustrations/actions2.json';
 
-const scenes: Readonly<Record<string, string>> = { ...firstScenes, ...secondScenes, ...paths, ...morePaths };
+const scenes: Readonly<Record<string, string>> = { ...firstScenes, ...secondScenes, ...paths, ...morePaths, ...actions3, ...paths3 };
 
 export function hasFossilArtwork(fossilId: string | undefined): boolean {
   return fossilId !== undefined && Object.prototype.hasOwnProperty.call(FOSSIL_ARTWORK, fossilId);

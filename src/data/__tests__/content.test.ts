@@ -25,7 +25,7 @@ const MAX_NAME_LENGTH = 18;
 /** Cards are rendered small on phones; their names must stay short. */
 const MAX_CARD_NAME_LENGTH = 16;
 const MAX_FACT_LENGTH = 130;
-const CARDS_PER_ERA = 22;
+const expansion = { trias: 'common', jura: 'uncommon', kreide: 'rare', eiszeit: null };
 const ENEMIES_PER_ERA: Record<EnemyTier, number> = { normal: 4, elite: 2, boss: 1 };
 const RARITY_PER_ERA: Record<Exclude<Rarity, 'starter'>, [number, number]> = {
   common: [8, 8],
@@ -236,11 +236,11 @@ describe('starter deck', () => {
 });
 
 describe('per-era counts', () => {
-  it.each(ERAS)('%s has 22 non-starter cards with the right rarity mix', (era) => {
+  it.each(ERAS)('%s has non-starter cards with the right rarity mix', (era) => {
     const cards = nonStarterCards.filter((c) => c.era === era);
-    expect(cards).toHaveLength(CARDS_PER_ERA);
+    expect(cards).toHaveLength(expansion[era] ? 26 : 22);
     for (const [rarity, [min, max]] of Object.entries(RARITY_PER_ERA)) {
-      const count = cards.filter((c) => c.rarity === rarity).length;
+      const count = cards.filter((c) => c.rarity === rarity).length - (expansion[era] === rarity ? 4 : 0);
       expect({ era, rarity, ok: count >= min && count <= max }).toEqual({ era, rarity, ok: true });
     }
   });

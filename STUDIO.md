@@ -1,4 +1,4 @@
-# Fossil Frenzy - Claude Code Game Studio Config
+# Fossil Frenzy - Game Studio Config
 
 ## Game Overview
 **Fossil Frenzy** ist ein Roguelike Deckbuilder mit paläontologischem Thema. Der Spieler sammelt Dino-Karten, baut Decks und kämpft gegen Gegner.
