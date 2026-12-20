@@ -705,3 +705,84 @@ it('preserves used calls when resuming combat and supports earlier saves', () =>
   saved.screen.combat.companionUsed = 'no';
   expect(sanitizeRun(saved)).toBeNull();
 });
+
+describe('post-campaign saves', () => {
+  function bankWin() {
+    store().newRun(SEED);
+    const run = requireRun();
+    const boss = run.map.find(n => n.type === 'boss')!;
+    useGameStore.setState({ run: {
+      ...run, act: 3, currentNodeId: boss.id, visited: [boss.id],
+      screen: { type: 'reward', nodeId: boss.id, reward: { choices: [], fossilsFound: [], maxHpGain: 0 } },
+    } });
+    store().chooseCardReward(null);
+    expect(store().meta.runsWon).toBe(1);
+    expect(store().meta.endings).toEqual(['valley']);
+  }
+
+  function reload() {
+    const data = sanitizePersisted(JSON.parse(JSON.stringify({ run: requireRun(), meta: store().meta })));
+    useGameStore.setState(data);
+    return requireRun();
+  }
+
+  it('banks victory exactly once across a reload, a secret boss and a failed wave', () => {
+    bankWin();
+    expect(reload().victoryBanked).toBe(true);
+    store().continueExpedition('frostfang');
+    const fight = reload();
+    expect(fight.secret).toBe('frostfang');
+    if (fight.screen.type !== 'combat') throw new Error('Expected secret boss');
+    fight.screen.combat.phase = 'won';
+    fight.screen.combat.enemy.hp = 0;
+    store().resolveCombat();
+    store().chooseCardReward(null);
+    expect(reload().screen.type).toBe('victory');
+    expect(store().meta.endings).toEqual(['valley', 'frostfang']);
+    store().continueExpedition('endless');
+    expect(reload().wave).toBe(1);
+    enterFirstNode();
+    const wave = reload();
+    if (wave.screen.type !== 'combat') throw new Error('Expected battle');
+    wave.screen.combat.phase = 'lost';
+    wave.screen.combat.player.hp = 0;
+    store().resolveCombat();
+    expect(reload().screen.type).toBe('defeat');
+    store().finishRun();
+    expect(store().meta.runsWon).toBe(1);
+    expect(store().meta.bestWave ?? 0).toBe(0);
+    expect(store().meta.runsStarted).toBe(1);
+  });
+
+  it('retains the highest complete wave and rejects contradictory wave saves', () => {
+    bankWin();
+    for (let wave = 1; wave <= 5; wave++) {
+      store().continueExpedition('endless');
+      const run = reload();
+      expect(run.wave).toBe(wave);
+      expect(sanitizeRun({ ...run, wave: wave + 1 })).toBeNull();
+      expect(sanitizeRun({ ...run, secret: 'ember' })).toBeNull();
+      const boss = run.map.find(n => n.type === 'boss')!;
+      useGameStore.setState({ run: {
+        ...run, currentNodeId: boss.id, visited: [boss.id],
+        screen: { type: 'reward', nodeId: boss.id, reward: { choices: [], fossilsFound: [], maxHpGain: 0 } },
+      } });
+      store().chooseCardReward(null);
+      expect(reload().screen.type).toBe('victory');
+      expect(store().meta.bestWave).toBe(wave);
+    }
+    store().newRun(10);
+    expect(store().meta.runsWon).toBe(1);
+    expect(store().meta.bestWave).toBe(5);
+    expect(requireRun().wave).toBeUndefined();
+  });
+
+  it('can continue an uncounted victory saved before 2.8', () => {
+    store().newRun(SEED);
+    useGameStore.setState({ run: { ...requireRun(), act: 3, screen: { type: 'victory' } } });
+    store().continueExpedition('endless');
+    expect(reload().wave).toBe(1);
+    expect(store().meta.runsWon).toBe(1);
+    expect(store().meta.endings).toEqual(['valley']);
+  });
+});

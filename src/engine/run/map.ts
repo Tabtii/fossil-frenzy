@@ -92,7 +92,7 @@ interface DraftNode {
  * never yields an unplayable map.
  */
 export function enemyPool(db: ContentDB, era: Era, tier: EnemyTier): EnemyDef[] {
-  const all = Object.values(db.enemies).sort(byId);
+  const all = Object.values(db.enemies).filter(e => !e.secret).sort(byId);
   const attempts = [
     all.filter((e) => e.era === era && e.tier === tier),
     all.filter((e) => e.tier === tier),

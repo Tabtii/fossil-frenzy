@@ -74,6 +74,7 @@ export type RunStatus = 'active' | 'victory' | 'defeat';
  * ways the home screen does not show.
  */
 export interface RunOverview {
+  chapter?: string;
   status: RunStatus;
   /** 0-based act. */
   act: number;
@@ -89,6 +90,7 @@ export function runOverview(run: RunState | null): RunOverview | null {
   // During a fight `run.hp` is only synced when the combat is resolved.
   const player = screen.type === 'combat' ? screen.combat.player : null;
   return {
+    ...(run.wave ? { chapter: 'Welle ' + run.wave } : run.secret ? { chapter: 'Geheimboss' } : {}),
     status,
     act: run.act,
     era: eraForAct(run.act),
@@ -99,6 +101,8 @@ export function runOverview(run: RunState | null): RunOverview | null {
 
 /** "Akt 2 · Jura · ❤️ 45/60 LP" (or "Sieg! · Akt 4 · Eiszeit" for a finished run). */
 export function runOverviewCaption(overview: RunOverview): string {
+  if (overview.chapter) return overview.chapter + ' · ' + (overview.status === 'active'
+    ? overview.hp + '/' + overview.maxHp + ' LP' : overview.status === 'victory' ? 'Sieg!' : 'Ergebnis');
   if (overview.status === 'victory') return `Sieg! · ${actLabel(overview.act)} · ${ERA_NAMES[overview.era]}`;
   if (overview.status === 'defeat') return `Gescheitert · ${actLabel(overview.act)} · ${ERA_NAMES[overview.era]}`;
   return `${actLabel(overview.act)} · ${ERA_NAMES[overview.era]} · ❤️ ${overview.hp}/${overview.maxHp} LP`;
@@ -106,6 +110,7 @@ export function runOverviewCaption(overview: RunOverview): string {
 
 /** Spoken version of `runOverviewCaption`. */
 export function runOverviewAccessibilityLabel(overview: RunOverview): string {
+  if (overview.chapter) return runOverviewCaption(overview);
   const where = `${actLabel(overview.act)}, ${ERA_NAMES[overview.era]}`;
   if (overview.status === 'victory') return `Sieg, ${where}`;
   if (overview.status === 'defeat') return `Gescheitert, ${where}`;

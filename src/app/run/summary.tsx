@@ -1,3 +1,4 @@
+import { Epilogue } from '@/features/shell/Epilogue';
 import { instanceDef } from '@/engine/evolution';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -112,12 +113,13 @@ export default function SummaryScreen() {
         </>
       }
     >
+      {(victory || run.victoryBanked) && <Epilogue run={run} reduce={reduceMotion} />}
       <View>
         <AppText variant="overline" tone="muted" align="center">DEIN EXPEDITIONSCODE</AppText>
         <AppText variant="number" tone="accent" align="center" selectable>{expeditionCode(run.seed)}</AppText>
         <Button label="Diese Expedition wiederholen" variant="ghost" fullWidth onPress={onReplay} testID="summary-replay" />
       </View>
-      {headline ? (
+      {headline && !victory && !run.victoryBanked ? (
         <View style={styles.hero}>
           <Animated.View entering={reduceMotion ? undefined : ZoomIn.duration(durations.slow)}>
             <Text style={styles.heroIcon} allowFontScaling={false} accessible={false}>

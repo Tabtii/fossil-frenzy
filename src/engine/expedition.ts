@@ -30,7 +30,7 @@ export function fitsDeck(card: CardDef, id?: DeckId): boolean {
 }
 
 export function setDeck(db: ContentDB, run: RunState, id: DeckId, impact = !!run.impact): RunState {
-  if (run.screen.type !== 'map' || run.act !== 0 || run.currentNodeId !== null || run.visited.length ||
+  if (run.screen.type !== 'map' || run.wave || run.act !== 0 || run.currentNodeId !== null || run.visited.length ||
       !deckIds.includes(id) || run.deck.length !== db.starterDeck.length) return run;
   const ids = id === 'classic' ? db.starterDeck : DECKS[id].cards;
   if (ids.length !== run.deck.length) return run;
@@ -89,6 +89,8 @@ export function drops(run: RunState, tier: EnemyTier, db?: ContentDB): Relic[] {
   const pool = relicIds.filter(id => RELICS[id][2] === tier && !run.relics?.includes(id));
   const ordered = shuffle(deriveSeed(run.rngState, 0x52454c), pool).value;
   const safe = ordered.filter(id => !isRisk(id)).slice(0, tier === 'boss' ? 2 : 1);
+  // Endless play can exhaust the safe pool. Never auto-equip a risk relic.
+  if (!safe.length) return [];
   const typed = db && ordered.find(id => affinityOf(id) && run.deck.some(c => {
     const card = db.cards[c.defId];
     return card && polarity(id, card) === 1;

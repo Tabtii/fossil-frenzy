@@ -1,5 +1,7 @@
+import { isSecret } from '@/engine/endgame';
+import scenes from '@/ui/illustrations/endgame.json';
 import { memo, useCallback, useEffect, useMemo } from 'react';
-import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { Image, type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -197,7 +199,9 @@ export const EnemyZone = memo(function EnemyZone({
         <View style={[styles.emojiBox, sized.box]}>
           <Animated.View style={[styles.glow, sized.glow, glowStyle]} pointerEvents="none" />
           <Animated.View style={[emojiStyle, hasFossilArtwork(def?.fossilId) && [sized.box, styles.artwork]]}>
-            <FossilArtwork fossilId={def?.fossilId} emoji={def?.emoji ?? '❓'} emojiStyle={[styles.emoji, sized.emoji]} frame={sized.box} />
+            {def && isSecret(def.id)
+              ? <Image source={{ uri: scenes[def.id] }} style={sized.box} accessible={false} />
+              : <FossilArtwork fossilId={def?.fossilId} emoji={def?.emoji ?? '❓'} emojiStyle={[styles.emoji, sized.emoji]} frame={sized.box} />}
           </Animated.View>
           <FloatingNumbers items={numbers} onDone={onNumberDone} reducedMotion={reducedMotion} />
         </View>

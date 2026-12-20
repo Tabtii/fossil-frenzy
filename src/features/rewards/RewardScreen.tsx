@@ -56,7 +56,7 @@ export function RewardScreen() {
           {relicChoices.map(id => <RelicRow deck={run.deck} key={id} id={id} selected={id === selected}
             pick={relicChoices.length > 1 ? setPicked : undefined} />)}
           <AppText variant="caption" tone="secondary">
-            {run.act === 3 && isBoss ? 'Letzter Boss · Dein Fund bleibt im Reliktbuch.' : 'Das markierte Relikt bleibt auch beim Überspringen der Karte.'}
+            {(run.act === 3 || run.wave || run.secret) && isBoss ? 'Dein Fund bleibt im Reliktbuch und begleitet dich beim Weiterspielen.' : 'Das markierte Relikt bleibt auch beim Überspringen der Karte.'}
           </AppText>
         </>
       )}

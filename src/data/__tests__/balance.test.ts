@@ -1,3 +1,4 @@
+import { secrets } from '@/engine/endgame';
 import { describe, expect, it } from '@jest/globals';
 import { CONTENT } from '@/data';
 import { canPlay, endTurn, getIntent, playCard, startCombat } from '@/engine/combat';
@@ -7,6 +8,7 @@ import {
   chooseCardReward,
   chooseDig,
   chooseRest,
+  continueExpedition,
   createRun,
   enterNode,
   resolveCombat,
@@ -188,6 +190,23 @@ function playRun(seed: number): RunSummary {
   }
   if (run.screen.type !== 'victory' && run.screen.type !== 'defeat')
     throw new Error(`seed ${seed}: run did not finish`);
+  // Branch from the same real campaign win into each eligible encounter.
+  // Optional defeats do not change the campaign result.
+  if (run.screen.type === 'victory') {
+    for (const id of secrets) {
+      let branch = continueExpedition(db, run, id);
+      if (branch === run) continue;
+      for (let step = 0; step < 1000 && branch.screen.type === 'combat'; step++) {
+        const c = branch.screen.combat;
+        if (c.phase !== 'player') {
+          if (c.phase === 'won') bossesDefeated.push(id);
+          break;
+        }
+        const uid = chooseCard(c);
+        branch = uid ? runPlayCard(db, branch, uid) : runEndTurn(db, branch);
+      }
+    }
+  }
   const summary: RunSummary = { outcome: run.screen.type, bossesDefeated };
   if (diedTo !== undefined) summary.diedTo = diedTo;
   return summary;

@@ -771,4 +771,34 @@ const EISZEIT_ENEMIES: EnemyDef[] = [
   },
 ];
 
-export const ENEMIES: EnemyDef[] = [...TRIAS_ENEMIES, ...JURA_ENEMIES, ...KREIDE_ENEMIES, ...EISZEIT_ENEMIES];
+// These two encounters can only be reached from the victory screen.
+const GUARDIANS: EnemyDef[] = [
+  {
+    id: 'frostfang', name: 'Frostzahn', emoji: '🐅', era: 'eiszeit', tier: 'boss',
+    secret: true, fossilId: 'smilodon', hp: [252, 252],
+    moves: [
+      { id: 'hunt', name: 'Lautlose Jagd', effects: [{ type: 'attack', amount: 9, hits: 2 }] },
+      { id: 'veil', name: 'Schneeverwehung', effects: [{ type: 'block', amount: 12 },
+        { type: 'status', status: 'vulnerable', target: 'player', amount: 2 }] },
+      { id: 'fang', name: 'Säbelhieb', effects: [{ type: 'attack', amount: 20 }] },
+      { id: 'leap', name: 'Katzensprung', effects: [{ type: 'attack', amount: 6, hits: 3 },
+        { type: 'status', status: 'strength', target: 'self', amount: 1 }] },
+    ],
+    pattern: { type: 'cycle' },
+  },
+  {
+    id: 'ember', name: 'Glutkamm', emoji: '🦖', era: 'kreide', tier: 'boss',
+    secret: true, fossilId: 'spinosaurus', hp: [260, 260],
+    moves: [
+      { id: 'wake', name: 'Glutwelle', effects: [{ type: 'attack', amount: 21 }] },
+      { id: 'smog', name: 'Rauchwolke', effects: [{ type: 'block', amount: 10 },
+        { type: 'status', status: 'weak', target: 'player', amount: 1 }] },
+      { id: 'jaw', name: 'Kieferfalle', effects: [{ type: 'attack', amount: 10, hits: 2 }] },
+      { id: 'surge', name: 'Lavastrom', effects: [{ type: 'attack', amount: 17 },
+        { type: 'status', status: 'strength', target: 'self', amount: 2 }] },
+    ],
+    pattern: { type: 'cycle' },
+  },
+];
+
+export const ENEMIES: EnemyDef[] = [...TRIAS_ENEMIES, ...JURA_ENEMIES, ...KREIDE_ENEMIES, ...EISZEIT_ENEMIES, ...GUARDIANS];

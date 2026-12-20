@@ -1,3 +1,4 @@
+import { routeSeed } from './endgame';
 import { affinityOf } from './affinity';
 import { fitsDeck, isRisk, RELICS, relicIds, type Relic } from './expedition';
 import { deriveSeed, shuffle } from './rng';
@@ -41,7 +42,7 @@ export function addCard(run: RunState, defId: string): Pick<RunState, 'deck' | '
 }
 
 export function currentSite(run: RunState) {
-  return siteFor(run.seed, run.act, run.map.find(n => n.id === run.currentNodeId));
+  return siteFor(routeSeed(run), run.act, run.map.find(n => n.id === run.currentNodeId));
 }
 
 // All offers are rebuilt from the route, never from the combat RNG or a price supplied by the UI.
@@ -49,7 +50,7 @@ export function offers(db: ContentDB, run: RunState): Offer[] {
   const site = currentSite(run);
   if (!site || run.screen.type !== 'map') return [];
   const node = run.map.find(n => n.id === run.currentNodeId)!;
-  const seed = deriveSeed(run.seed, 0x261000 + run.act * 32 + node.floor * 4 + node.lane);
+  const seed = deriveSeed(routeSeed(run), 0x261000 + run.act * 32 + node.floor * 4 + node.lane);
   const cards = rewardPool(db,run.deckId).filter(c => fitsDeck(c,run.deckId));
   const card = shuffle(seed,cards.filter(c => c.rarity === (site === 'market' ? 'uncommon' : 'rare'))).value[0]?.id;
   const relic = shuffle(deriveSeed(seed,22),relicIds.filter(r =>

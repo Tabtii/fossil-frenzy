@@ -1,3 +1,4 @@
+import { endings } from '@/engine/endgame';
 import { deckIds, isRelic } from '@/engine/expedition';
 import type { FossilRecord, MetaState, Settings } from '@/engine/types';
 
@@ -153,6 +154,8 @@ export function sanitizeMeta(raw: unknown): MetaState {
     ? [...new Set(raw.cardsSeen.filter((id): id is string => typeof id === 'string' && id.length > 0))]
     : [];
   return {
+    ...(raw.bestWave ? { bestWave: count(raw.bestWave) } : {}),
+    ...(Array.isArray(raw.endings) ? { endings: endings.filter(id => (raw.endings as unknown[]).includes(id)) } : {}),
     ...(raw.deckWins ? { deckWins: wins(raw.deckWins) } : {}),
     ...(raw.impactWins ? { impactWins: wins(raw.impactWins) } : {}),
     ...(Array.isArray(raw.relicsSeen) ? { relicsSeen: [...new Set(raw.relicsSeen.filter(isRelic))] } : {}),

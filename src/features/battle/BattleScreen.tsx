@@ -126,6 +126,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
   const act = useGameStore(selectAct);
   const deck = useGameStore(selectDeck);
   const node = useCurrentNode();
+  const chapter = useGameStore(state => state.run?.wave ? 'Welle ' + state.run.wave : state.run?.secret ? 'Finale' : undefined);
   const pet = useGameStore(state => state.run?.companion);
   const region = combat.terrain ?? combat.pendingTerrain;
   const trait = bossTrait(combat.enemy.defId);
@@ -233,6 +234,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
         <View style={styles.column}>
           <View style={[styles.topPanel, gutterStyle]}>
             <BattleTopBar
+              chapter={chapter}
               act={act}
               floor={node?.floor ?? null}
               nodeType={node?.type ?? null}

@@ -1,3 +1,4 @@
+import { isSecret, waveAct } from '@/engine/endgame';
 import { companionIds, maxBond, recruit } from '@/engine/companions';
 import { validEvolution } from '@/engine/evolution';
 import { deckIds, setDeck, validRelics } from '@/engine/expedition';
@@ -15,6 +16,7 @@ import {
   digDeeper as engineDigDeeper,
   chooseDig as engineChooseDig,
   chooseRest as engineChooseRest,
+  continueExpedition,
   createRun,
   currentNode,
   deckFossils,
@@ -273,17 +275,24 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
   if (!isNatural(act) || act >= ACT_COUNT) return null;
   if (!isNatural(hp) || !isNatural(maxHp) || maxHp <= 0 || hp > maxHp) return null;
   if (raw.relics !== undefined && !validRelics(raw.relics)) return null;
+  const wave = raw.wave;
+  const secret = raw.secret;
+  if (wave !== undefined && (!isNatural(wave) || wave < 1 || waveAct(wave) !== act)) return null;
+  if (secret !== undefined && (!isSecret(secret) || wave || act !== (secret === 'ember' ? 2 : 3))) return null;
   const pet = raw.companion;
   const petId = isRecord(pet) && companionIds.find(id => id === pet.id);
   const companion = petId && isRecord(pet) && isNatural(pet.bond) && pet.bond <= maxBond
     ? { id: petId, bond: pet.bond } : undefined;
   const deckId = raw.deckId === 'pack' ? 'classic' : deckIds.find(id => id === raw.deckId);
   if (!isMap(map, db) || !isStringArray(visited) || !isCardList(deck, db)) return null;
+  if (wave && map.some(node => !node.id.startsWith('w' + wave + '-'))) return null;
+  if (secret && (map.length !== 1 || map[0]?.enemyId !== secret || map[0]?.id !== currentNodeId)) return null;
+  if (!secret && map.some(n => n.enemyId && db.enemies[n.enemyId]?.secret)) return null;
   const nodeIds = new Set(map.map((node) => node.id));
   // The path spans all acts, but only the current map is saved. Rebuild the
   // earlier maps for history checks only. Active positions must stay on this map.
   const historyIds = new Set(nodeIds);
-  for (let previous = 0; previous < act; previous++) {
+  for (let previous = 0; !wave && !secret && previous < act; previous++) {
     for (const node of generateActMap(db, previous, mapSeed(seed, previous))) {
       historyIds.add(node.id);
     }
@@ -310,6 +319,9 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
     ? [...new Set(raw.newFossils.filter((id) => hasContent(db.fossils, id)))]
     : undefined;
   return {
+    ...(wave ? { wave } : {}),
+    ...(secret ? { secret } : {}),
+    ...(wave || secret || (raw.victoryBanked === true && screen.type === 'victory') ? { victoryBanked: true } : {}),
     ...(companion ? { companion } : {}),
     ...(isNatural(raw.amber) && Number.isSafeInteger(raw.amber) ? {amber:raw.amber} : {}),
     ...(isStringArray(raw.bought) ? {bought: services.filter(k => (raw.bought as string[]).includes(k))} : {}),
@@ -443,7 +455,7 @@ export async function retrySave(): Promise<boolean> {
 // Store
 // ---------------------------------------------------------------------------
 
-type MetaSync = (meta: MetaState, next: RunState) => MetaState;
+type MetaSync = (meta: MetaState, next: RunState, previous: RunState) => MetaState;
 
 let storeApi: StoreApi<GameStore> | null = null;
 
@@ -472,7 +484,7 @@ export const useGameStore = create<GameStore>()(
           return;
         }
         if (next === run) return;
-        const nextMeta = sync ? sync(meta, next) : meta;
+        const nextMeta = sync ? sync(meta, next, run) : meta;
         if (nextMeta !== meta && next.newFossils !== undefined) {
           const discovered = Object.keys(nextMeta.fossils).filter((id) => meta.fossils[id] === undefined);
           if (discovered.length > 0) next = { ...next, newFossils: [...new Set([...next.newFossils, ...discovered])] };
@@ -497,7 +509,7 @@ export const useGameStore = create<GameStore>()(
           const previous = get().run;
           let meta = get().meta;
           // A finished run that was never closed still counts.
-          if (previous && (previous.screen.type === 'victory' || previous.screen.type === 'defeat')) {
+          if (previous && !previous.victoryBanked && (previous.screen.type === 'victory' || previous.screen.type === 'defeat')) {
             meta = recordRunFinished(meta, previous.screen.type === 'victory');
           }
           meta = recordRunStarted(meta);
@@ -525,6 +537,7 @@ export const useGameStore = create<GameStore>()(
             (meta, next) => {
               const node = currentNode(next);
               if (!node) return meta;
+              if (next.wave) return meta;
               let progress = recordRunProgress(meta, next.act, node.floor);
               if (next.visited.length === 1 && next.deckId && next.deckId !== 'classic') {
                 const starters = next.deck.filter(c => !CONTENT.starterDeck.includes(c.defId));
@@ -564,9 +577,18 @@ export const useGameStore = create<GameStore>()(
           applyRun(
             'chooseCardReward',
             (run) => engineChooseCardReward(CONTENT, run, defId, choice),
-            (meta, next) => {
+            (meta, next, previous) => {
               let progress = defId === null ? meta : discoverCard(meta, defId);
               if (next.screen.type === 'victory') {
+                // Bank the campaign before optional challenges, including when the app is closed on this screen.
+                if (!previous.victoryBanked) progress = recordRunFinished(progress, true);
+                if (next.wave) {
+                  progress = { ...progress, bestWave: Math.max(progress.bestWave ?? 0, next.wave) };
+                } else {
+                  const found = new Set(progress.endings);
+                  found.add(next.secret ?? 'valley');
+                  progress = { ...progress, endings: [...found] };
+                }
                 const key = next.impact ? 'impactWins' : 'deckWins';
                 progress = { ...progress, [key]: [...new Set([...(progress[key] ?? []), next.deckId ?? 'classic'])] };
               }
@@ -586,6 +608,15 @@ export const useGameStore = create<GameStore>()(
 
         chooseRest: (choice) => applyRun('chooseRest', (run) => engineChooseRest(CONTENT, run, choice)),
 
+        continueExpedition: path => applyRun('continueExpedition', run => continueExpedition(CONTENT, run, path),
+          (meta, next, previous) => {
+            if (previous.victoryBanked) return meta;
+            // A 2.7 save on the victory screen still has an uncounted victory.
+            const found = new Set(meta.endings);
+            found.add('valley');
+            return { ...recordRunFinished(meta, true), endings: [...found] };
+          }),
+
         startNextAct: () => applyRun('startNextAct', (run) => engineStartNextAct(CONTENT, run)),
 
         finishRun: () => {
@@ -594,7 +625,7 @@ export const useGameStore = create<GameStore>()(
           if (!run) return;
           const { type } = run.screen;
           if (type !== 'victory' && type !== 'defeat') return;
-          set({ run: null, meta: recordRunFinished(meta, type === 'victory') });
+          set({ run: null, meta: recordRunFinished(meta, type === 'victory' && !run.victoryBanked) });
         },
 
         updateSettings: (patch) => {

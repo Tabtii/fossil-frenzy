@@ -24,7 +24,7 @@ export function stage(bond: number) {
 }
 
 export function recruit(run: RunState, id?: CompanionId): RunState {
-  if (run.screen.type !== 'map' || run.act !== 0 || run.currentNodeId !== null || run.visited.length) return run;
+  if (run.screen.type !== 'map' || run.wave || run.act !== 0 || run.currentNodeId !== null || run.visited.length) return run;
   if (id !== undefined && !companionIds.includes(id)) return run;
   return { ...run, companion: id ? { id, bond: 0 } : undefined };
 }

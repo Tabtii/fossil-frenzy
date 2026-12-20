@@ -1,3 +1,4 @@
+import { waveBonus } from '@/engine/endgame';
 import { bossTrait } from '@/engine/bosses';
 import type { DeckId } from '@/engine/expedition';
 import { FieldMark } from '@/ui/components/FieldMark';
@@ -20,6 +21,7 @@ export interface NodeSheetProps {
   /** Tapped node; null closes the sheet. */
   deckId?: DeckId;
   seed: number;
+  wave?: number;
   act: number;
   node: MapNode | null;
   state: NodeState;
@@ -29,17 +31,19 @@ export interface NodeSheetProps {
 }
 
 /** Small confirm sheet: node type, enemy preview for fights and "Betreten". */
-export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
+export const NodeSheet = memo(function NodeSheet({ wave, deckId, seed, act, node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
   // Keep the last node visible while the sheet slides closed.
   const [shown, setShown] = useState<{ node: MapNode; state: NodeState } | null>(null);
   if (node !== null && (shown === null || shown.node !== node || shown.state !== state)) {
     setShown({ node, state });
   }
-  const info = shown ? nodeSheetInfo(CONTENT, shown.node, shown.state) : null;
+  const info = shown ? nodeSheetInfo(CONTENT, shown.node, shown.state, wave) : null;
   const site = shown && siteFor(seed,act,shown.node);
   const trait = bossTrait(shown?.node.enemyId);
   const terrain = shown && terrainFor(seed, act, shown.node);
-  const trail = shown && trailCard(CONTENT, seed, act, shown.node, deckId);
+  const enemy = shown?.node.enemyId && CONTENT.enemies[shown.node.enemyId];
+  const bonus = wave && enemy ? waveBonus(wave, enemy) : null;
+  const trail = !wave && shown && trailCard(CONTENT, seed, act, shown.node, deckId);
   const canEnter = shown !== null && shown.state === 'available';
 
   const footer =
@@ -93,7 +97,8 @@ export const NodeSheet = memo(function NodeSheet({ deckId, seed, act, node, stat
               </View>
             </View>
           ) : null}
-          {canEnter && (shown?.node.type === 'boss' || shown?.node.type === 'elite') && (
+          {bonus && <AppText tone="accent">Welle {wave} · +{bonus.strength} Stärke · +{bonus.hp} LP bereits eingerechnet</AppText>}
+          {!wave && canEnter && (shown?.node.type === 'boss' || shown?.node.type === 'elite') && (
             <AppText tone="accent">{shown.node.type === 'boss' ? 'Sieg · Wähle ein Bossrelikt' : 'Sieg · Ein neues Eliterelikt'}</AppText>
           )}
           {trait && (

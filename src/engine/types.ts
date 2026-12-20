@@ -103,6 +103,7 @@ export type EnemyPattern =
   | { type: 'weighted'; weights: Record<string, number> };
 
 export interface EnemyDef {
+  secret?: boolean;
   id: string;
   name: string;
   emoji: string;
@@ -297,6 +298,9 @@ export interface RunStats {
 }
 
 export interface RunState {
+  wave?: number;
+  secret?: import('./endgame').Secret;
+  victoryBanked?: boolean;
   companion?: import('./companions').Companion;
   amber?: number;
   bought?: import('./sites').Service[];
@@ -339,6 +343,8 @@ export interface Settings {
 }
 
 export interface MetaState {
+  bestWave?: number;
+  endings?: import('./endgame').Ending[];
   deckWins?: DeckId[];
   impactWins?: DeckId[];
   relicsSeen?: Relic[];

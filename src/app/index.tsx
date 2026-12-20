@@ -1,3 +1,4 @@
+import { Archive } from '@/features/shell/Epilogue';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -152,6 +153,7 @@ export default function HomeScreen() {
             </Pressable>
           ))}
         </View>
+        <Archive reduce={meta.settings.reducedMotion} />
         <View style={styles.row}>
           <IconButton icon={<FieldMark name="book" />} accessibilityLabel="So spielst du Fossil Frenzy" onPress={() => setGuideOpen(true)} testID="home-guide" />
           <AppText variant="caption" tone="muted" align="center" style={styles.flex} accessibilityLabel={homeStatsAccessibilityLabel(meta)}>

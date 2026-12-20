@@ -11,6 +11,7 @@ import { actLabel, BATTLE_TEXT, floorLabel } from '../strings';
 
 export interface BattleTopBarProps {
   /** 0-based act. */
+  chapter?: string;
   act: number;
   /** 0-based floor of the current node. */
   floor: number | null;
@@ -58,11 +59,11 @@ const PileButton = memo(function PileButton({ pile, count, compact, onPress }: P
 });
 
 /** Act/floor on the left, tappable pile counters (deck, draw, discard, exhausted) on the right. */
-export const BattleTopBar = memo(function BattleTopBar({ act, floor, nodeType, counts, compact, onOpenPile, onPause, pauseDisabled = false }: BattleTopBarProps) {
+export const BattleTopBar = memo(function BattleTopBar({ chapter, act, floor, nodeType, counts, compact, onOpenPile, onPause, pauseDisabled = false }: BattleTopBarProps) {
   const era = eraForAct(act);
   const place = nodeType === 'boss' ? BATTLE_TEXT.boss : floor !== null ? floorLabel(floor) : '';
   const elite = nodeType === 'elite' ? ` · ${BATTLE_TEXT.elite}` : '';
-  const label = [actLabel(act), ERA_LABELS[era], place, nodeType === 'elite' ? BATTLE_TEXT.elite : '']
+  const label = [chapter ?? actLabel(act), ERA_LABELS[era], place, nodeType === 'elite' ? BATTLE_TEXT.elite : '']
     .filter((part) => part.length > 0)
     .join(', ');
 
@@ -70,7 +71,7 @@ export const BattleTopBar = memo(function BattleTopBar({ act, floor, nodeType, c
     <View style={styles.root}>
       <Pressable style={({ pressed }) => [styles.info, pressed && styles.pilePressed]} onPress={onPause} disabled={pauseDisabled} accessibilityRole="button" accessibilityLabel={`Kampfmenü öffnen: ${label}`} accessibilityHint="Pause, Spielregeln oder Rückkehr zum Lager." accessibilityState={{ disabled: pauseDisabled }} testID="battle-menu">
         <AppText variant="subheading" tone="accent" numberOfLines={1} maxFontSizeMultiplier={fontScale.badge}>
-          {actLabel(act)} ⋮
+          {chapter ?? actLabel(act)} ⋮
         </AppText>
         <AppText variant="caption" tone="secondary" numberOfLines={1} maxFontSizeMultiplier={fontScale.badge}>
           {place}

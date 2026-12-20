@@ -1,3 +1,4 @@
+import { canContinue, departureHp, routeSeed, scaleWaveCombat, waveAct, type Path } from './endgame';
 import { callCompanion, maxBond } from './companions';
 import { validEvolution } from './evolution';
 import { drops, isNeutral, type Relic } from './expedition';
@@ -6,7 +7,7 @@ import { trailCard } from './run/trail';
 import { addCard } from './sites';
 import { hazard, terrainFor } from './terrain';
 import { deriveSeed, nextFloat, shuffle } from './rng';
-import { eraForAct, generateActMap } from './run/map';
+import { BOSS_FLOOR, BOSS_LANE, eraForAct, generateActMap } from './run/map';
 import { MAX_HP_GAIN, REWARD_CHOICES, rewardPool, rollCardChoices } from './run/rewards';
 import type {
   CardInstance,
@@ -145,7 +146,7 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
     case 'elite':
     case 'boss': {
       if (node.enemyId === undefined || !db.enemies[node.enemyId]) return run;
-      const trail = trailCard(db, run.seed, run.act, node, run.deckId);
+      const trail = !run.wave && trailCard(db, run.seed, run.act, node, run.deckId);
       const replace = trail && run.visited.length === 0
         ? run.deck.findIndex((c) => c.defId === trail.original.id && !c.upgraded)
         : -1;
@@ -155,13 +156,14 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
       const combat = startCombat(db, {
         impact: run.impact,
         relics: run.relics,
-        terrain: terrainFor(run.seed, run.act, node),
+        terrain: terrainFor(routeSeed(run), run.act, node),
         deck: [...deck],
         playerHp: run.hp,
         playerMaxHp: run.maxHp,
         enemyId: node.enemyId,
         seed: deriveSeed(run.rngState, COMBAT_SALT),
       });
+      if (run.wave) scaleWaveCombat(combat, run.wave, db.enemies[node.enemyId]!);
       return {
         ...moved,
         deck,
@@ -238,7 +240,7 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
 
   const tier = tierOfNode(getNode(run, nodeId));
   const relicChoices = drops(run, tier, db);
-  const maxHpGain = MAX_HP_GAIN[tier];
+  const maxHpGain = run.wave ? 0 : MAX_HP_GAIN[tier];
   const bondGained = run.companion && combat.companionUsed && run.companion.bond < maxBond;
   const amberGain = ({normal:10, elite:18, boss:25})[tier] + (hazard(combat.terrain) ? 6 : 0);
   const hatched = run.egg?.wins === 1 ? run.egg.id : undefined;
@@ -292,9 +294,34 @@ export function chooseCardReward(db: ContentDB, run: RunState, defId: string | n
   const added = defId === null ? {} : addCard(run, defId);
   let next: RunScreen = { type: 'map' };
   if (getNode(run, screen.nodeId)?.type === 'boss') {
-    next = run.act >= ACT_COUNT - 1 ? { type: 'victory' } : { type: 'actComplete', act: run.act };
+    next = run.wave || run.secret || run.act >= ACT_COUNT - 1 ? { type: 'victory' } : { type: 'actComplete', act: run.act };
   }
-  return { ...run, ...added, ...relics, screen: next };
+  return { ...run, ...added, ...relics, ...(next.type === 'victory' ? { victoryBanked: true } : {}), screen: next };
+}
+
+export function continueExpedition(db: ContentDB, run: RunState, path: Path): RunState {
+  if (!canContinue(run, path)) return run;
+  const hp = departureHp(run, path);
+  const base = { ...run, hp, victoryBanked: true, bought: [], visited: [] };
+  if (path === 'endless') {
+    const wave = (run.wave ?? 0) + 1;
+    const act = waveAct(wave);
+    const seed = routeSeed({ seed: run.seed, wave });
+    const map = generateActMap(db, act, mapSeed(seed, act)).map(n => ({
+      ...n, id: 'w' + wave + '-' + n.id, next: n.next.map(id => 'w' + wave + '-' + id),
+    }));
+    return { ...base, wave, act, secret: undefined, map, currentNodeId: null, screen: { type: 'map' } };
+  }
+  if (!db.enemies[path]?.secret) return run;
+  const id = 'secret-' + path;
+  const node: MapNode = { id, floor: BOSS_FLOOR, lane: BOSS_LANE, type: 'boss', enemyId: path, next: [] };
+  const combat = startCombat(db, {
+    enemyId: path, playerHp: hp, playerMaxHp: run.maxHp, deck: [...run.deck],
+    relics: run.relics, impact: run.impact, seed: deriveSeed(run.rngState, COMBAT_SALT),
+    terrain: path === 'frostfang' ? 'freeze' : 'ash',
+  });
+  return { ...base, secret: path, act: path === 'frostfang' ? 3 : 2, map: [node], currentNodeId: id,
+    visited: [id], rngState: nextFloat(run.rngState).state, screen: { type: 'combat', nodeId: id, combat } };
 }
 
 export const DEEP_DIG_COST = 6;

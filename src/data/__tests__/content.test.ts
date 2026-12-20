@@ -247,7 +247,7 @@ describe('per-era counts', () => {
 
   it.each(ERAS)('%s has 4 normal enemies, 2 elites and exactly 1 boss', (era) => {
     for (const [tier, count] of Object.entries(ENEMIES_PER_ERA)) {
-      expect({ era, tier, count: ENEMIES.filter((e) => e.era === era && e.tier === tier).length }).toEqual({
+      expect({ era, tier, count: ENEMIES.filter((e) => !e.secret && e.era === era && e.tier === tier).length }).toEqual({
         era,
         tier,
         count,
@@ -374,7 +374,7 @@ describe('enemies', () => {
   it('has a valid HP range inside the act band', () => {
     for (const enemy of ENEMIES) {
       const [lo, hi] = enemy.hp;
-      const [min, max] = HP_BANDS[enemy.era][enemy.tier];
+      const [min, max] = enemy.secret ? [221, 260] as const : HP_BANDS[enemy.era][enemy.tier];
       expect({
         id: enemy.id,
         ok: isPositiveInt(lo) && isPositiveInt(hi) && lo <= hi && lo >= min && hi <= max,
@@ -439,7 +439,7 @@ describe('enemies', () => {
       return enemy.moves.reduce((sum, m) => sum + moveDamage(m.effects) * weightOf(m.id), 0) / total;
     };
     const average = (era: Era, tier: EnemyTier) => {
-      const list = ENEMIES.filter((e) => e.era === era && e.tier === tier).map(perTurn);
+      const list = ENEMIES.filter((e) => !e.secret && e.era === era && e.tier === tier).map(perTurn);
       return list.reduce((a, b) => a + b, 0) / list.length;
     };
     for (const tier of ['normal', 'elite'] as const) {

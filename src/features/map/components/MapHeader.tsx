@@ -7,6 +7,7 @@ import { AppText, ERA_LABELS, EraBadge, eraColors, fontScale, IconButton, spacin
 
 export interface MapHeaderProps {
   /** 0-based act. */
+  wave?: number;
   act: number;
   era: Era;
   floorText: string;
@@ -20,6 +21,7 @@ export interface MapHeaderProps {
 
 /** Map header: home, "Akt n · Ära", floor progress, deck button and HP bar. */
 export const MapHeader = memo(function MapHeader({
+  wave,
   act,
   era,
   floorText,
@@ -30,6 +32,7 @@ export const MapHeader = memo(function MapHeader({
   onHome,
   onDeck,
 }: MapHeaderProps) {
+  const title = wave ? 'Welle ' + wave : 'Akt ' + (act + 1);
   const tone = eraColors[era];
   return (
     <View style={styles.root}>
@@ -47,12 +50,12 @@ export const MapHeader = memo(function MapHeader({
             <AppText
               variant="heading"
               accessibilityRole="header"
-              accessibilityLabel={`Akt ${act + 1}, ${ERA_LABELS[era]}`}
+              accessibilityLabel={`${title}, ${ERA_LABELS[era]}`}
               numberOfLines={1}
               maxFontSizeMultiplier={fontScale.title}
               color={tone.main}
             >
-              Akt {act + 1}
+              {title}
             </AppText>
             <EraBadge era={era} size="sm" showIcon={false} />
           </View>

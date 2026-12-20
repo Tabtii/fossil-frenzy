@@ -1,3 +1,4 @@
+import { routeSeed } from '@/engine/endgame';
 import { TravelCompanion } from '@/features/Companion';
 import { currentSite, sites } from '@/engine/sites';
 import { SiteSheet } from './components/SiteSheet';
@@ -112,11 +113,11 @@ export function MapScreen() {
   if (run === null) return <Screen />;
 
   const site = currentSite(run);
-  const start = act === 0 && !run.visited.length && run.screen.type === 'map';
+  const start = !run.wave && act === 0 && !run.visited.length && run.screen.type === 'map';
   const selectedNode = selectedId !== null ? (nodes.find((node) => node.id === selectedId) ?? null) : null;
   const selectedState = selectedNode ? nodeState(mapState, selectedNode.id) : 'unreachable';
   const impact = hard ?? !!run.impact;
-  const hint = act === 0 && currentNodeId === null
+  const hint = start
     ? 'Dein erster Weg bestimmt eine Karte im Startdeck.'
     : available.length > 0 ? 'Wähle eine goldene Wegmarke.' : 'Gleich geht es weiter …';
 
@@ -126,6 +127,7 @@ export function MapScreen() {
       header={
         <View style={{ paddingHorizontal: gutter }}>
           <MapHeader
+            wave={run.wave}
             act={run.act}
             era={era}
             floorText={floorProgressText(run)}
@@ -173,7 +175,7 @@ export function MapScreen() {
         <View style={styles.panel}>
           <Image source={require('../../../assets/field/atlas.png')} style={styles.atlas} resizeMode="stretch" accessible={false} />
           <ExpeditionMap
-            seed={run.seed}
+            seed={routeSeed(run)}
             act={act}
             nodes={nodes}
             layout={layout}
@@ -192,7 +194,8 @@ export function MapScreen() {
       <RelicBook active={run.relics ?? []} seen={relicsSeen} visible={book} reduce={reduceMotion} close={() => setBook(false)} />
       <NodeSheet
         deckId={run.deckId}
-        seed={run.seed}
+        wave={run.wave}
+        seed={routeSeed(run)}
         act={act}
         node={selectedNode}
         state={selectedState}

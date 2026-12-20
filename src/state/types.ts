@@ -27,6 +27,7 @@ export interface GameStore {
   digDeeper: () => void;
   chooseDig: (defId: string | null) => void;
   chooseRest: (choice: RestChoice) => void;
+  continueExpedition: (path: import('@/engine/endgame').Path) => void;
   startNextAct: () => void;
   /** From 'victory' or 'defeat': records the result in meta and clears the run. */
   finishRun: () => void;

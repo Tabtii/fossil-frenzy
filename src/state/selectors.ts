@@ -33,6 +33,7 @@ export type GameActions = Pick<
   | 'digDeeper'
   | 'chooseDig'
   | 'chooseRest'
+  | 'continueExpedition'
   | 'startNextAct'
   | 'finishRun'
   | 'updateSettings'
@@ -73,6 +74,7 @@ export function selectActions(state: GameStore): GameActions {
     digDeeper: state.digDeeper,
     chooseDig: state.chooseDig,
     chooseRest: state.chooseRest,
+    continueExpedition: state.continueExpedition,
     startNextAct: state.startNextAct,
     finishRun: state.finishRun,
     updateSettings: state.updateSettings,

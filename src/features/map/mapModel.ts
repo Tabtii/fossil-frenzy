@@ -1,3 +1,4 @@
+import { waveBonus } from '@/engine/endgame';
 import { DEEP_DIG_COST, BOSS_FLOOR, FLOORS_PER_ACT, MAX_HP_GAIN, REST_HEAL_PERCENT } from '@/engine/run';
 import type { ContentDB, EnemyDef, EnemyTier, MapNode, NodeType } from '@/engine/types';
 
@@ -161,8 +162,10 @@ export interface NodeSheetInfo {
   lockedReason: string | null;
 }
 
-function hpText(enemy: EnemyDef): string {
-  const [min, max] = enemy.hp;
+function hpText(enemy: EnemyDef, wave?: number): string {
+  const extra = wave ? waveBonus(wave, enemy).hp : 0;
+  const min = enemy.hp[0] + extra;
+  const max = enemy.hp[1] + extra;
   return min === max ? `${min} LP` : `${min}–${max} LP`;
 }
 
@@ -175,7 +178,7 @@ const LOCKED_REASONS: Record<NodeState, string | null> = {
 };
 
 /** Content of the bottom sheet that opens when a node is tapped. */
-export function nodeSheetInfo(db: ContentDB, node: MapNode, state: NodeState): NodeSheetInfo {
+export function nodeSheetInfo(db: ContentDB, node: MapNode, state: NodeState, wave?: number): NodeSheetInfo {
   const info = NODE_INFO[node.type];
   const tier = tierOfType(node.type);
   const enemyDef = node.enemyId !== undefined ? db.enemies[node.enemyId] : undefined;
@@ -191,10 +194,10 @@ export function nodeSheetInfo(db: ContentDB, node: MapNode, state: NodeState): N
             emoji: enemyDef.emoji,
             name: enemyDef.name,
             tierLabel: TIER_LABELS[enemyDef.tier],
-            hpText: hpText(enemyDef),
+            hpText: hpText(enemyDef, wave),
           }
         : null,
-    maxHpGain: tier !== null ? MAX_HP_GAIN[tier] : 0,
+    maxHpGain: !wave && tier !== null ? MAX_HP_GAIN[tier] : 0,
     lockedReason: LOCKED_REASONS[state],
   };
 }
