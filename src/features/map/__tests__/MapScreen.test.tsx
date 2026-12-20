@@ -159,3 +159,14 @@ describe('map screen', () => {
     expect(run()).toBe(before);
   });
 });
+
+it('charges a voluntary trial only when confirming the fight', async () => {
+  const r = render(<MapRoute />);
+  const n = availableNodes(run())[0]!;
+  await press(r.root, 'map-node-' + n.id);
+  await press(r.root, 'accept-trial');
+  expect(run().amber).toBe(12);
+  await press(r.root, 'map-node-enter');
+  expect(run().amber).toBe(6);
+  expect(run().screen).toMatchObject({ type: 'combat', combat: { trial: expect.any(String) } });
+});

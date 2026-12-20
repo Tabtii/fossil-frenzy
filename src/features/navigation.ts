@@ -7,7 +7,6 @@ import type { RunScreen } from '@/engine/types';
 
 export const ROUTES = {
   home: '/',
-  coop: '/coop',
   settings: '/settings',
   fossils: '/fossils',
   collection: '/collection',

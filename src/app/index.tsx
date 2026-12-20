@@ -138,7 +138,6 @@ export default function HomeScreen() {
             <FieldMark name="code" size={17} /><AppText variant="subheading">Mit Code</AppText>
           </Pressable>
         </View>
-        <Button label="Koop · Bossjagd zu zweit" icon={<FieldMark name="boss" />} variant="secondary" fullWidth onPress={() => guard(() => router.push(ROUTES.coop))} testID="home-coop" />
         <View style={stackTiles ? styles.stack : styles.row}>
           {([
             ['home-fossils', 'Dino-Wiki', `${fossils.total} Steckbriefe · ${fossils.found} Funde`, require('../../assets/art/creatures/triceratops.webp'), onFossils],

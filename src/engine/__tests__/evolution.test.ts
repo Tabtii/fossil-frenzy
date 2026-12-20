@@ -1,14 +1,19 @@
 import { expect, it } from '@jest/globals';
 import { CONTENT as db } from '@/data';
-import { beginDuo, bosses, duoPlay, passDevice } from '../coop';
+import { createRun } from '../run';
 import { bossBonus } from '../bosses';
-import { canPlay, endTurn, getIntent, playCard, previewDamage } from '../combat';
+import { startCombat, canPlay, endTurn, getIntent, playCard, previewDamage } from '../combat';
 import { evolve, hasEvolution } from '../evolution';
 import { DECKS } from '../expedition';
 import { buildHandEntries } from '@/features/battle/hand';
 import { summarizePile } from '@/features/battle/piles';
 import scenes from '@/ui/illustrations/evolution.json';
 import more from '@/ui/illustrations/evolution2.json';
+
+const bosses = ['postosuchus', 'allosaurus', 'tyrannosaurus', 'mammuthus'] as const;
+function battle(enemyId: string, seed: number) {
+  return startCombat(db, { deck: createRun(db, seed).deck, playerHp: 68, playerMaxHp: 68, enemyId, seed });
+}
 
 it('has two illustrated paths for all starters without adding reward cards', () => {
   const keys = [...db.starterDeck, ...Object.values(DECKS).flatMap(d=>d.cards)];
@@ -19,29 +24,8 @@ it('has two illustrated paths for all starters without adding reward cards', () 
   expect(ids.sort()).toEqual(Object.keys({...scenes,...more}).sort());
 });
 
-it('passes shared guard, one spare energy and no cards, then resolves the enemy once',()=>{
-  const a=beginDuo(db,'plant','mammal','postosuchus',7);
-  const shield=a.combat.hand.find(c=>c.defId==='bark')!;
-  const b=duoPlay(db,a,shield.uid);
-  expect(b.combat.enemy.block).toBe(0);
-  expect(a.combat.enemy.block).toBe(5);
-  const p=passDevice(db,b);
-  expect(p.combat.player.block).toBe(b.combat.player.block);
-  expect(p.combat.energy).toBe(3);
-  expect(p.combat.enemy.history).toHaveLength(0);
-  expect(p.combat.hand.every(c=>c.uid.startsWith('p1-'))).toBe(true);
-  expect(duoPlay(db,p,p.combat.hand[0]!.uid)).toBe(p);
-  expect(passDevice(db,p)).toBe(p);
-  const r=passDevice(db,{...p,passing:false});
-  expect(r.combat.enemy.history).toHaveLength(1);
-  expect(r.combat.turn).toBe(2);
-  expect(r.combat.energy).toBe(2);
-  expect(r.combat.hand.every(c=>c.uid.startsWith('p0-'))).toBe(true);
-  expect(a.combat.discardPile).toHaveLength(0);
-});
-
-it.each(bosses)('keeps %s damage preview and team turn consistent',enemy=>{
-  const c=beginDuo(db,'classic','sea',enemy,12).combat;
+it.each(bosses)('keeps %s damage preview and enemy turn consistent',enemy=>{
+  const c=battle(enemy,12);
   c.enemy.hp=Math.floor(c.enemy.maxHp*0.49);
   c.enemy.statuses.bleed=1;
   c.enemy.nextMoveId=db.enemies[enemy]!.moves[0]!.id;
@@ -52,7 +36,7 @@ it.each(bosses)('keeps %s damage preview and team turn consistent',enemy=>{
 });
 
 it('separates evolved copies, previews block damage and spends a pack discount once',()=>{
-  const c=beginDuo(db,'classic','sea','allosaurus',1).combat;
+  const c=battle('allosaurus',1);
   c.hand=[
     {uid:'a',defId:'hoof',upgraded:true,evolution:'force'},
     {uid:'b',defId:'hoof',upgraded:true,evolution:'instinct'},
@@ -72,25 +56,10 @@ it('separates evolved copies, previews block damage and spends a pack discount o
 });
 
 it('counters a multi-hit attack once',()=>{
-  const c=beginDuo(db,'classic','sea','postosuchus',4).combat;
+  const c=battle('postosuchus',4);
   c.hand=[{uid:'a',defId:'hide',upgraded:true,evolution:'instinct'}];
   c.enemy.nextMoveId='prankenhiebe';
   const after=endTurn(db,playCard(db,c,'a'));
   expect(c.enemy.hp-after.enemy.hp).toBe(3);
   expect(after.riposte).toBeUndefined();
-});
-
-it.each(bosses)('runs a full fight against %s without duplicate or crossed piles', enemy => {
-  let game = beginDuo(db,'sea','flyer',enemy,25);
-  for(let turn=0;turn<100 && game.combat.phase==='player';turn++){
-    game = {...game,passing:false};
-    for (const card of game.combat.hand) game = duoPlay(db,game,card.uid);
-    const {hand,drawPile,discardPile,exhaustPile}=game.combat;
-    const ids=[...hand,...drawPile,...discardPile,...exhaustPile].map(c=>c.uid);
-    expect(new Set(ids).size).toBe(11);
-    expect(ids.every(id=>id.startsWith('p'+game.seat+'-'))).toBe(true);
-    game=passDevice(db,game);
-  }
-  expect(game.combat.phase).not.toBe('player');
-  expect(passDevice(db,game)).toBe(game);
 });

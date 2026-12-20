@@ -1,3 +1,4 @@
+import { meetsTrial, trialHint } from '@/engine/trials';
 import { BattleCompanion } from '@/features/Companion';
 import { affinityPreview } from '@/engine/affinity';
 import { StatusBar } from 'expo-status-bar';
@@ -127,6 +128,7 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
   const deck = useGameStore(selectDeck);
   const node = useCurrentNode();
   const chapter = useGameStore(state => state.run?.wave ? 'Welle ' + state.run.wave : state.run?.secret ? 'Finale' : undefined);
+  const initialHp = useGameStore(state => state.run?.hp ?? 0);
   const pet = useGameStore(state => state.run?.companion);
   const region = combat.terrain ?? combat.pendingTerrain;
   const trait = bossTrait(combat.enemy.defId);
@@ -244,6 +246,8 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
               onPause={openPause}
               pauseDisabled={locked}
             />
+            {combat.trial && <AppText variant="caption" align="center" testID="trial-progress"
+              tone={meetsTrial(combat, initialHp) ? 'accent' : 'danger'}>{trialHint(combat, initialHp)}</AppText>}
             {region ? (
               <Pressable onPress={openEnemySheet} accessibilityRole="button" disabled={locked}
                 accessibilityLabel={`${regions[region].name}. ${effect || terrainHint(combat)}. Regeln anzeigen`}

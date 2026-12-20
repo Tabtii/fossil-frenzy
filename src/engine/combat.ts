@@ -132,6 +132,7 @@ export function playCard(db: ContentDB, state: CombatState, uid: string): Combat
     cardsPlayedBefore: d.cardsPlayedThisTurn,
   };
   d.cardsPlayedThisTurn += 1;
+  if (d.trial === 'focus' && d.cardsPlayedThisTurn > 2) d.overLimit = true;
   if (def.type === 'attack') d.attacksPlayedThisTurn += 1;
   d.events.push({ type: 'cardPlayed', uid: card.uid, defId: card.defId });
 

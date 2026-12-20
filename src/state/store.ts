@@ -1,4 +1,5 @@
-import { isSecret, waveAct } from '@/engine/endgame';
+import { trialFor } from '@/engine/trials';
+import { isSecret, routeSeed, waveAct } from '@/engine/endgame';
 import { companionIds, maxBond, recruit } from '@/engine/companions';
 import { validEvolution } from '@/engine/evolution';
 import { deckIds, setDeck, validRelics } from '@/engine/expedition';
@@ -176,6 +177,7 @@ function isCombat(value: unknown, db: ContentDB): value is CombatState {
   if (value.impact !== undefined && typeof value.impact !== 'boolean') return false;
   if (value.relics !== undefined && !validRelics(value.relics)) return false;
   if (value.companionUsed !== undefined && typeof value.companionUsed !== 'boolean') return false;
+  if (value.overLimit !== undefined && typeof value.overLimit !== 'boolean') return false;
   if (value.clawUsed !== undefined && typeof value.clawUsed !== 'boolean') return false;
   if (value.terrain && value.pendingTerrain) return false;
   const { enemy } = value;
@@ -234,6 +236,7 @@ function isScreen(value: unknown, db: ContentDB, nodeIds: Set<string>): value is
         hasNode &&
         isRecord(reward) &&
         (reward.bondGained === undefined || typeof reward.bondGained === 'boolean') &&
+        (reward.trialWon === undefined || typeof reward.trialWon === 'boolean') &&
         (reward.amberGain === undefined || isNatural(reward.amberGain)) &&
         (reward.hatched === undefined || (typeof reward.hatched === 'string' && hasContent(db.cards, reward.hatched))) &&
         (reward.relicChoices === undefined || validRelics(reward.relicChoices)) &&
@@ -304,6 +307,10 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
   if (!isScreen(screen, db, nodeIds)) return null;
   if (screen.type === 'reward' && screen.reward.relicChoices?.some(id => raw.relics && validRelics(raw.relics) && raw.relics.includes(id))) return null;
   if (screen.type === 'combat') {
+    if (screen.combat.trial !== undefined) {
+      const node = map.find(n => n.id === screen.nodeId);
+      if (!node || trialFor(routeSeed({ seed, wave }), act, node) !== screen.combat.trial) return null;
+    }
     if ((screen.combat.relics ?? []).join() !== (raw.relics ?? []).join() || !!screen.combat.impact !== !!raw.impact) return null;
     const cards = [...screen.combat.hand, ...screen.combat.drawPile, ...screen.combat.discardPile, ...screen.combat.exhaustPile];
     const owned = new Map(deck.map((card) => [card.uid, card]));
@@ -530,10 +537,10 @@ export const useGameStore = create<GameStore>()(
 
         selectDeck: (id, impact) => applyRun('selectDeck', run => setDeck(CONTENT, run, id, impact)),
 
-        enterNode: (nodeId) =>
+        enterNode: (nodeId, acceptTrial) =>
           applyRun(
             'enterNode',
-            (run) => engineEnterNode(CONTENT, run, nodeId),
+            (run) => engineEnterNode(CONTENT, run, nodeId, acceptTrial),
             (meta, next) => {
               const node = currentNode(next);
               if (!node) return meta;

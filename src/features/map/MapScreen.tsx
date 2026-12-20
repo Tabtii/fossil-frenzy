@@ -91,11 +91,11 @@ export function MapScreen() {
   }, []);
   const closeNode = useCallback(() => setSelectedId(null), []);
   const onEnter = useCallback(
-    (node: MapNode) => {
+    (node: MapNode, trial?: boolean) => {
       guard(() => {
         haptics.tapLight();
         setSelectedId(null);
-        enterNode(node.id);
+        enterNode(node.id, trial);
       });
     },
     [guard, enterNode],
@@ -193,6 +193,7 @@ export function MapScreen() {
       {visit && site && <SiteSheet run={run} close={()=>setVisit(false)} reduced={reduceMotion}/>}
       <RelicBook active={run.relics ?? []} seen={relicsSeen} visible={book} reduce={reduceMotion} close={() => setBook(false)} />
       <NodeSheet
+        amber={run.amber ?? 0}
         deckId={run.deckId}
         wave={run.wave}
         seed={routeSeed(run)}

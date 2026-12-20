@@ -16,6 +16,7 @@ const LESSONS = [
   ['11', 'Ruf deinen Begleiter', 'Wähle vor dem ersten Schritt ein Jungtier auf der Karte. Tippe im Kampf neben deinen LP auf sein Bild. Du kannst es einmal pro Kampf rufen. Jeder Sieg mit Einsatz stärkt eure Bindung. Nach 3 und 7 gemeinsamen Siegen wächst dein Begleiter. Die Bindung gilt für diese Expedition.'],
   ['12', 'Jeder Fund bleibt', 'Eine Niederlage beendet die Expedition. Dein Fossilienbuch und entdeckte Karten bleiben erhalten. Zurück zum Lager pausiert nur: Du kannst später weiterspielen.'],
   ['13', 'Jenseits der Eiszeit', 'Nach Akt 4 ist dein Sieg sicher. Folge einer geheimen Spur für ein weiteres Ende. Zwei besiegte Eliten öffnen einen zweiten Weg. Im Endlosmodus zählt jeder weitere Wellenboss für deinen Rekord. Deine Enden findest du im Lager in der Expeditionschronik.'],
+  ['14', 'Mutproben', 'Vor einem normalen Kampf kannst du 6 Bernstein setzen. Schaffst du das Ziel und gewinnst, erhältst du zusätzlich zur Beute 18 Bernstein. Sonst ist der Einsatz verloren. Die Wahl ist freiwillig.'],
 ] as const;
 
 export function GuideLessons() {

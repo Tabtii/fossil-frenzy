@@ -1,3 +1,4 @@
+import { meetsTrial, payout, stake, trialFor } from './trials';
 import { canContinue, departureHp, routeSeed, scaleWaveCombat, waveAct, type Path } from './endgame';
 import { callCompanion, maxBond } from './companions';
 import { validEvolution } from './evolution';
@@ -136,9 +137,11 @@ export function availableNodes(run: RunState): MapNode[] {
 }
 
 /** Moves onto a node and opens its screen (combat, rest, dig). */
-export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunState {
+export function enterNode(db: ContentDB, run: RunState, nodeId: string, acceptTrial = false): RunState {
   const node = availableNodes(run).find((candidate) => candidate.id === nodeId);
   if (!node) return run;
+  const trial = acceptTrial ? trialFor(routeSeed(run), run.act, node) : undefined;
+  if (acceptTrial && (!trial || (run.amber ?? 0) < stake)) return run;
   const moved = { ...run, bought: [], currentNodeId: node.id, visited: [...run.visited, node.id] };
 
   switch (node.type) {
@@ -163,9 +166,11 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string): RunStat
         enemyId: node.enemyId,
         seed: deriveSeed(run.rngState, COMBAT_SALT),
       });
+      if (trial) combat.trial = trial;
       if (run.wave) scaleWaveCombat(combat, run.wave, db.enemies[node.enemyId]!);
       return {
         ...moved,
+        ...(trial ? { amber: (run.amber ?? 0) - stake } : {}),
         deck,
         rngState: nextFloat(run.rngState).state,
         screen: { type: 'combat', nodeId: node.id, combat },
@@ -242,7 +247,8 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
   const relicChoices = drops(run, tier, db);
   const maxHpGain = run.wave ? 0 : MAX_HP_GAIN[tier];
   const bondGained = run.companion && combat.companionUsed && run.companion.bond < maxBond;
-  const amberGain = ({normal:10, elite:18, boss:25})[tier] + (hazard(combat.terrain) ? 6 : 0);
+  const trialWon = meetsTrial(combat, run.hp);
+  const amberGain = ({normal:10, elite:18, boss:25})[tier] + (hazard(combat.terrain) ? 6 : 0) + (trialWon ? payout : 0);
   const hatched = run.egg?.wins === 1 ? run.egg.id : undefined;
   const maxHp = run.maxHp + maxHpGain;
   const hp = Math.max(1, Math.min(maxHp, combat.player.hp + maxHpGain));
@@ -263,6 +269,7 @@ export function resolveCombat(db: ContentDB, run: RunState): RunState {
       nodeId,
       reward: {
         ...(bondGained ? { bondGained: true } : {}),
+        ...(combat.trial ? { trialWon } : {}),
         amberGain,
         ...(hatched ? {hatched} : {}),
         ...(relicChoices.length ? { relicChoices } : {}),

@@ -1,10 +1,11 @@
+import { payout, stake, trialFor, trials } from '@/engine/trials';
 import { waveBonus } from '@/engine/endgame';
 import { bossTrait } from '@/engine/bosses';
 import type { DeckId } from '@/engine/expedition';
 import { FieldMark } from '@/ui/components/FieldMark';
 import { FossilArtwork } from '@/ui/components/FossilArtwork';
 import { memo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { describeCard } from '@/engine/describe';
 import { trailCard } from '@/engine/run/trail';
@@ -26,12 +27,13 @@ export interface NodeSheetProps {
   node: MapNode | null;
   state: NodeState;
   onClose: () => void;
-  onEnter: (node: MapNode) => void;
+  amber?: number;
+  onEnter: (node: MapNode, trial?: boolean) => void;
   reducedMotion: boolean;
 }
 
 /** Small confirm sheet: node type, enemy preview for fights and "Betreten". */
-export const NodeSheet = memo(function NodeSheet({ wave, deckId, seed, act, node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
+export const NodeSheet = memo(function NodeSheet({ amber = 0, wave, deckId, seed, act, node, state, onClose, onEnter, reducedMotion }: NodeSheetProps) {
   // Keep the last node visible while the sheet slides closed.
   const [shown, setShown] = useState<{ node: MapNode; state: NodeState } | null>(null);
   if (node !== null && (shown === null || shown.node !== node || shown.state !== state)) {
@@ -46,14 +48,18 @@ export const NodeSheet = memo(function NodeSheet({ wave, deckId, seed, act, node
   const trail = !wave && shown && trailCard(CONTENT, seed, act, shown.node, deckId);
   const canEnter = shown !== null && shown.state === 'available';
 
+  const [accepted, setAccepted] = useState<string>();
+  if (accepted && node?.id !== accepted) setAccepted(undefined);
+  const trial = shown && trialFor(seed, act, shown.node);
+  const wager = !!trial && accepted === node?.id && !!node && amber >= stake;
   const footer =
     shown !== null && canEnter ? (
       <Button
-        label="Betreten"
+        label={wager ? 'Mit Mutprobe · −' + stake + ' Bernstein' : 'Betreten'}
         icon={<FieldMark name="compass" ink={colors.onAccent} />}
         size="lg"
         fullWidth
-        onPress={() => onEnter(shown.node)}
+        onPress={() => onEnter(shown.node, wager)}
         accessibilityHint={info ? `Betritt den Ort ${info.label}.` : undefined}
         testID="map-node-enter"
       />
@@ -97,6 +103,19 @@ export const NodeSheet = memo(function NodeSheet({ wave, deckId, seed, act, node
               </View>
             </View>
           ) : null}
+          {trial && canEnter && (
+            <Pressable testID="accept-trial" accessibilityRole="switch"
+              accessibilityState={{ checked: wager, disabled: amber < stake }} disabled={amber < stake}
+              style={[styles.trial, wager && { borderColor: colors.accent, backgroundColor: colors.accentSoft }]}
+              onPress={() => setAccepted(wager ? undefined : node?.id)}>
+              <AppText variant="bodyStrong" tone="accent">{trials[trial][0]} · {wager ? '✓ Aktiv' : 'Mutprobe aus'}</AppText>
+              <AppText>{trials[trial][1]}</AppText>
+              <AppText variant="caption" tone="secondary">
+                {stake} Bernstein Einsatz · {payout} bei Erfolg · Vorrat {amber}
+              </AppText>
+              {amber < stake && <AppText variant="caption">Zu wenig Bernstein</AppText>}
+            </Pressable>
+          )}
           {bonus && <AppText tone="accent">Welle {wave} · +{bonus.strength} Stärke · +{bonus.hp} LP bereits eingerechnet</AppText>}
           {!wave && canEnter && (shown?.node.type === 'boss' || shown?.node.type === 'elite') && (
             <AppText tone="accent">{shown.node.type === 'boss' ? 'Sieg · Wähle ein Bossrelikt' : 'Sieg · Ein neues Eliterelikt'}</AppText>
@@ -146,6 +165,7 @@ export const NodeSheet = memo(function NodeSheet({ wave, deckId, seed, act, node
 });
 
 const styles = StyleSheet.create({
+  trial: { padding: 12, gap: 5, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 10, backgroundColor: colors.surfaceRaised },
   enemy: {
     flexDirection: 'row',
     alignItems: 'center',

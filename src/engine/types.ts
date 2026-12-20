@@ -204,6 +204,8 @@ export type CombatEvent =
   | { type: 'defeat' };
 
 export interface CombatState {
+  trial?: import('./trials').Trial;
+  overLimit?: boolean;
   companionUsed?: boolean;
   packDiscount?: number;
   riposte?: number;
@@ -266,6 +268,7 @@ export interface MapNode {
 }
 
 export interface CardReward {
+  trialWon?: boolean;
   bondGained?: boolean;
   amberGain?: number;
   hatched?: string;
