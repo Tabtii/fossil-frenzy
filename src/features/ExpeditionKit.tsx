@@ -1,6 +1,7 @@
 import { instanceDef } from '@/engine/evolution';
 import { affinityOf, polarity } from '@/engine/affinity';
 import type { CardInstance } from '@/engine/types';
+import newRelics from '@/ui/illustrations/relics4.json';
 import extra from '@/ui/illustrations/relics3.json';
 import original from '@/ui/illustrations/relics.json';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -10,7 +11,7 @@ import { AppText, BottomSheet, colors } from '@/ui';
 import { FieldMark } from '@/ui/components/FieldMark';
 import { FossilArtwork } from '@/ui/components/FossilArtwork';
 
-const relicArt = { ...original, ...extra };
+const relicArt = { ...original, ...extra, ...newRelics };
 
 export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins }: {
   wins: DeckId[]; impact: boolean; toggle: () => void;

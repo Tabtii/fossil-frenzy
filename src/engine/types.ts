@@ -63,7 +63,7 @@ export type CardEffect =
   | { type: 'conditional'; condition: Condition; then: CardEffect[]; else?: CardEffect[] };
 
 export interface CardDef {
-  specialist?: 'carnivore' | 'herbivore';
+  specialist?: 'invertebrate' | 'carnivore' | 'herbivore';
   scene?: string;
   id: string;
   name: string;

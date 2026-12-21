@@ -18,6 +18,18 @@ function affinity(name: string, tier: 'elite' | 'boss', plus: CardTag, gain: Eff
 }
 
 export const affinities = {
+  coral: affinity('Korallenspule', 'elite', 'invertebrate', 'armor', 'pack', 'shield'),
+  wave: affinity('Wellenstein', 'elite', 'invertebrate', 'draw', 'carnivore', 'loss'),
+  ink: affinity('Tintenkern', 'boss', 'invertebrate', 'slow', 'herbivore', 'rage'),
+  nacre: affinity('Perlspirale', 'boss', 'invertebrate', 'energy', 'pack', 'rage'),
+  leaf: affinity('Silberblatt', 'elite', 'plant', 'armor', 'carnivore', 'shield'),
+  kernel: affinity('Bernsteinkorn', 'boss', 'plant', 'energy', 'herbivore', 'loss'),
+  maw: affinity('Riffkiefer', 'elite', 'marine', 'wound', 'herbivore', 'shield'),
+  crystal: affinity('Flutkristall', 'boss', 'marine', 'energy', 'pack', 'loss'),
+  quill: affinity('Bronzefeder', 'elite', 'flyer', 'draw', 'carnivore', 'shield'),
+  pinion: affinity('Flügelspange', 'boss', 'flyer', 'wound', 'pack', 'rage'),
+  tusk: affinity('Eiszahn', 'elite', 'mammal', 'slow', 'plant', 'loss'),
+  saber: affinity('Blutdolch', 'boss', 'mammal', 'wound', 'flyer', 'rage'),
   ruby: affinity('Rubinkralle', 'elite', 'carnivore', 'wound', 'herbivore', 'shield'),
   ribs: affinity('Goldrippen', 'elite', 'herbivore', 'armor', 'carnivore', 'loss'),
   obsidian: affinity('Obsidianzahn', 'boss', 'carnivore', 'energy', 'herbivore', 'rage'),

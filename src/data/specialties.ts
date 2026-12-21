@@ -1,5 +1,6 @@
 import type { CardDef, CardEffect, CardTag, Era, Rarity, StatusId } from '@/engine/types';
 
+const counter = (amount: number): CardEffect => ({ type: 'riposte', amount });
 const hit = (amount: number, hits = 1): CardEffect => ({ type: 'damage', amount, hits });
 const guard = (amount: number): CardEffect => ({ type: 'block', amount });
 const draw = (amount: number): CardEffect => ({ type: 'draw', amount });
@@ -24,9 +25,9 @@ function card(era: Era, rarity: Rarity, id: string, name: string, fossilId: stri
     tags.push('carnivore');
     if (era === 'eiszeit') tags.push('mammal');
   }
-  const specialist = tag === 'carnivore' || tag === 'herbivore' ? tag : undefined;
+  const specialist = tag === 'carnivore' || tag === 'herbivore' || tag === 'invertebrate' ? tag : undefined;
   return { specialist, id, name, fossilId, era, type, cost, tags, rarity, effects, upgrade: { effects: upgrade }, exhaust,
-    emoji: tag === 'plant' ? '🌿' : tag === 'marine' ? '🌊' : tag === 'flyer' ? '🪽' : '🐾' };
+    emoji: tag === 'invertebrate' ? '🐚' : tag === 'plant' ? '🌿' : tag === 'marine' ? '🌊' : tag === 'flyer' ? '🪽' : '🐾' };
 }
 
 export const SPECIALTIES: CardDef[] = [
@@ -81,4 +82,36 @@ export const SPECIALTIES: CardDef[] = [
   card('jura','uncommon','herd-sun','Sonnenplatten','stegosaurus','herbivore','defense',1,[ifGuarded(draw(1)),guard(7)],[ifGuarded(draw(2)),guard(8)]),
   card('kreide','rare','herd-horn','Dreihornstoß','triceratops','herbivore','attack',2,[hit(11),ifGuarded(hit(4,2))],[hit(14),ifGuarded(hit(5,2))]),
   card('kreide','rare','herd-wall','Panzerkeule','ankylosaurus','herbivore','defense',2,[guard(13),{type:'riposte',amount:6}],[guard(16),{type:'riposte',amount:9}]),
+
+  // Ammoniten – erst die Schale schließen, dann aus der Deckung beschleunigen.
+  card('jura','common','coil-jet','Rückstoß','dactylioceras','invertebrate','attack',1,[chain(4)],[chain(7)]),
+  card('jura','common','shell-hide','Schalenwehr','dactylioceras','invertebrate','defense',1,[guard(4),counter(2)],[guard(6),counter(3)]),
+  card('jura','uncommon','ink-cloud','Tintenwolke','dactylioceras','invertebrate','support',1,[status('weak',1),draw(1)],[status('weak',1),draw(2)]),
+  card('jura','common','ram-shell','Rammspirale','dactylioceras','invertebrate','attack',1,[hit(5),ifGuarded(counter(4))],[hit(7),ifGuarded(counter(5))]),
+  card('jura','uncommon','sun-drift','Auftrieb','dactylioceras','invertebrate','support',0,[draw(2)],[draw(3)],true),
+  card('jura','uncommon','kelp-veil','Tangschleier','dactylioceras','invertebrate','defense',0,[guard(3),counter(1)],[guard(4),counter(2)]),
+  card('jura','rare','spiral','Strudelstoß','dactylioceras','invertebrate','attack',2,[chain(5),chain(5)],[chain(7),chain(7)]),
+  card('jura','rare','deep-rise','Tiefendruck','dactylioceras','invertebrate','defense',2,[guard(10),counter(8),draw(1)],[guard(13),counter(10),draw(1)]),
+
+  card('jura','common','hunt-gap','Kluftsprung','allosaurus','carnivore','attack',1,[hit(5),first(status('bleed',2))],[hit(7),first(status('bleed',3))]),
+  card('kreide','uncommon','hunt-rain','Regenbrüllen','spinosaurus','carnivore','support',1,[status('bleed',2),status('weak',1)],[status('bleed',3),status('weak',2)]),
+  card('jura','common','herd-nest','Brutschutz','stegosaurus','herbivore','defense',1,[guard(5),counter(2)],[guard(7),counter(3)]),
+  card('kreide','uncommon','herd-plow','Bahnbrecher','triceratops','herbivore','attack',1,[dive(6),ifGuarded(draw(1))],[dive(9),ifGuarded(draw(1))]),
+
+  card('trias','common','shoot','Halmstoß','equisetites','plant','attack',1,[hit(4),guard(3)],[hit(6),guard(4)]),
+  card('trias','uncommon','tendril','Farnschlinge','dicroidium','plant','defense',1,[guard(5),status('weak',1)],[guard(8),status('weak',1)]),
+  card('jura','uncommon','gold-leaf','Goldlaub','ginkgo','plant','support',0,[ifGuarded(draw(2))],[ifGuarded(draw(3))],true),
+  card('kreide','rare','lake-bloom','Seeblüte','archaefructus','plant','support',1,[heal(4),ifGuarded(energy(2))],[heal(6),ifGuarded(energy(2))],true),
+  card('trias','common','foam','Gischtbiss','nothosaurus','marine','attack',1,[dive(5),status('bleed',1)],[dive(7),status('bleed',2)]),
+  card('jura','common','reef','Riffdeckung','plesiosaurus','marine','defense',1,[guard(6),ifBleeding(draw(1))],[guard(9),ifBleeding(draw(1))]),
+  card('jura','uncommon','trench','Grabenjagd','liopleurodon','marine','attack',2,[hit(6,2),ifBleeding(status('weak',2))],[hit(8,2),ifBleeding(status('weak',2))]),
+  card('kreide','rare','breaker','Brandungsbruch','mosasaurus','marine','attack',2,[dive(12),ifBleeding(dive(8))],[dive(16),ifBleeding(dive(9))]),
+  card('trias','common','skim','Tiefflug','eudimorphodon','flyer','attack',1,[hit(5),first(draw(1))],[hit(8),first(draw(1))]),
+  card('jura','uncommon','cliff','Klippensprung','dimorphodon','flyer','attack',1,[dive(5),first(status('vulnerable',1))],[dive(8),first(status('vulnerable',1))]),
+  card('kreide','uncommon','storm-ride','Sturmritt','pteranodon','flyer','defense',1,[guard(5),draw(1)],[guard(8),draw(1)]),
+  card('kreide','rare','sunrise','Morgenrot','quetzalcoatlus','flyer','attack',2,[dive(12),first(energy(1))],[dive(16),first(energy(1))]),
+  card('eiszeit','common','snow-paw','Schneepfote','smilodon','mammal','attack',1,[hit(5),status('bleed',1)],[hit(8),status('bleed',1)]),
+  card('eiszeit','rare','ice-march','Mammuttreck','mammuthus','mammal','attack',2,[chain(11),guard(5)],[chain(14),guard(7)]),
+  card('eiszeit','uncommon','ice-pick','Eisbrecher','coelodonta','mammal','attack',1,[dive(6),ifBleeding(draw(1))],[dive(9),ifBleeding(draw(1))]),
+  card('eiszeit','common','pass','Passwache','megaloceros','mammal','defense',1,[guard(5),ifGuarded(counter(4))],[guard(7),ifGuarded(counter(6))]),
 ];

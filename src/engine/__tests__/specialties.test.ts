@@ -119,3 +119,42 @@ describe('dinosaur openers', () => {
     expect(play(fight(['obsidian'], 'herd-stand')).enemy.statuses.strength).toBe(1);
   });
 });
+
+describe('ammonite combinations', () => {
+  it('combines counter damage once even against a double strike', () => {
+    const start = fight([], 'shell-hide');
+    const guarded = play(play(start));
+    expect(guarded.riposte).toBe(4);
+    const next = endTurn(db, guarded);
+    expect(next.player.hp).toBe(start.player.hp);
+    expect(next.enemy.hp).toBe(start.enemy.hp - 4);
+    expect(next.riposte).toBeUndefined();
+  });
+
+  it('caps jet damage at ten even after four free cards', () => {
+    const start = fight([], 'kelp-veil');
+    start.hand[4]!.defId = 'coil-jet';
+    expect(play(play(play(play(play(start))))).enemy.hp).toBe(start.enemy.hp - 10);
+  });
+
+  it('rewards an opening shell but penalizes a pack opener only once', () => {
+    expect(play(fight(['nacre'], 'shell-hide')).energy).toBe(3);
+    const pack = fight(['nacre'], 'snap');
+    expect(play(play(pack)).enemy.statuses.strength).toBe(1);
+  });
+
+  it('applies turn and position bonuses at the advertised time', () => {
+    const start = fight(['moon','jadehorn','track','cinder'], 'shell-hide');
+    expect(start.player.block).toBe(3);
+    start.hand[2]!.defId = 'coil-jet';
+    const guarded = play(play(start));
+    expect(guarded.player.block).toBe(14);
+    const after = play(guarded);
+    expect(after.hand).toHaveLength(guarded.hand.length);
+    const next = endTurn(db, after);
+    expect(next.player.block).toBe(0);
+    next.hand[0]!.defId = 'coil-jet';
+    next.hand[1]!.defId = 'coil-jet';
+    expect(play(play(next)).enemy.statuses.bleed).toBe(2);
+  });
+});

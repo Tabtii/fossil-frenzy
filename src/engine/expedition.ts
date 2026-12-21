@@ -6,6 +6,8 @@ import type { CardDef, CombatState, ContentDB, EnemyTier, RunState } from './typ
 
 export const DECKS = {
   classic: { name: 'Klassisch', art: 'eoraptor', hint: 'Fünf schnelle Angriffe, vier Schilde und ein schwerer Biss.', cards: [] },
+  invertebrate: { name: 'Ammoniten', art: 'dactylioceras', hint: 'Schalenwehr kontert Angriffe. Spiele Rückstoß spät im Zug für bis zu 6 Extraschaden.',
+    cards: ['coil-jet','coil-jet','coil-jet','coil-jet','coil-jet','shell-hide','shell-hide','shell-hide','shell-hide','shell-hide'] },
   carnivore: { name: 'Fleischfresser', art: 'tyrannosaurus', hint: 'Öffne mit Reißklaue. Blutende Gegner geben dir stärkere Folgeangriffe und mehr Block.',
     cards: ['hunt-cut','hunt-cut','hunt-cut','hunt-cut','hunt-cut','hunt-stalk','hunt-stalk','hunt-stalk','hunt-stalk','hunt-stalk'] },
   herbivore: { name: 'Pflanzenfresser', art: 'triceratops', hint: 'Baue zuerst 5 Block auf. Dann trifft dein Ansturm doppelt.',
@@ -31,7 +33,7 @@ export function isNeutral(card: CardDef): boolean {
 
 export function fitsDeck(card: CardDef, id?: DeckId): boolean {
   if (!id || id === 'classic') return true;
-  if (id === 'carnivore' || id === 'herbivore') return card.specialist === id;
+  if (id === 'carnivore' || id === 'herbivore' || id === 'invertebrate') return card.specialist === id;
   return card.tags.includes(id === 'sea' ? 'marine' : id) && (id !== 'mammal' || card.era === 'eiszeit');
 }
 
@@ -45,6 +47,22 @@ export function setDeck(db: ContentDB, run: RunState, id: DeckId, impact = !!run
 }
 
 export const RELICS = {
+  coral: affinities.coral.entry,
+  wave: affinities.wave.entry,
+  ink: affinities.ink.entry,
+  nacre: affinities.nacre.entry,
+  leaf: affinities.leaf.entry,
+  kernel: affinities.kernel.entry,
+  maw: affinities.maw.entry,
+  crystal: affinities.crystal.entry,
+  quill: affinities.quill.entry,
+  pinion: affinities.pinion.entry,
+  tusk: affinities.tusk.entry,
+  saber: affinities.saber.entry,
+  cinder: ['Aschenkralle', 'Der erste Angriff in jedem geraden Zug verursacht 2 Blutung.', 'boss'],
+  jadehorn: ['Horn aus Jade', 'Spiele als zweite Karte eine Verteidigung für 3 zusätzlichen Block.', 'elite'],
+  track: ['Fährtenstein', 'Spiele als dritte Karte einen Angriff, um 1 Karte zu ziehen.', 'elite'],
+  moon: ['Mondopal', 'Beginne jeden ungeraden Zug mit 3 Block.', 'boss'],
   ruby: affinities.ruby.entry, ribs: affinities.ribs.entry,
   obsidian: affinities.obsidian.entry, jade: affinities.jade.entry,
   crown: affinities.crown.entry, kelp: affinities.kelp.entry, talon: affinities.talon.entry,
@@ -141,6 +159,7 @@ export function relicTurn(d: CombatState) {
     addStatus(d[target].statuses, key, amount);
     d.events.push({ type: 'status', target, status: key, amount });
   };
+  if (d.turn % 2 === 1 && r.includes('moon')) block(d, 3);
   if (d.turn === 2 && r.includes('agate')) block(d, 3);
   if (d.turn === 3 && r.includes('crest')) drawCards(d, 2);
   if (d.turn % 3 === 0 && r.includes('scale')) block(d, 7);
@@ -188,6 +207,9 @@ export function relicCard(d: CombatState, card: CardDef) {
   const r = d.relics;
   if (!r?.length || d.phase !== 'player') return;
   const { type } = card;
+  if (r.includes('jadehorn') && type === 'defense' && d.cardsPlayedThisTurn === 2) block(d, 3);
+  if (r.includes('track') && type === 'attack' && d.cardsPlayedThisTurn === 3) drawCards(d, 1);
+  if (r.includes('cinder') && type === 'attack' && d.turn % 2 === 0 && d.attacksPlayedThisTurn === 1) bleed(d);
   if (d.cardsPlayedThisTurn === 1) for (const id of r) triggerAffinity(d, id, card);
   if (type === 'attack') {
     if (r.includes('claw') && !d.clawUsed) {

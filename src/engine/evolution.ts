@@ -21,6 +21,8 @@ function paths(force: string, instinct: string, alternative: CardEffect[], prima
 
 // Force normally retains the original upgrade. Instinct rewards a different play order or synergy.
 const pathsByCard: Record<string, Paths> = {
+  'coil-jet': paths('Glutstrahl','Leuchtspur',[hit(5),draw()]),
+  'shell-hide': paths('Stachelhaus','Perlmuttglanz',[guard(5),draw()]),
   'hunt-cut': paths('Blutklaue','Mondjagd',[hit(5),bleeding(draw()),status('bleed',1)]),
   'hunt-stalk': paths('Lauerblick','Nebelpirsch',[guard(5),bleeding(status('weak',1))]),
   'herd-rush': paths('Stampede','Flussansturm',[covered(4,9)]),
