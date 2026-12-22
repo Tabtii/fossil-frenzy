@@ -1,4 +1,4 @@
-# Fossil Frenzy 2 — Architektur & Regeln
+# Fossil Frenzy Wild — Architektur und Regeln
 
 Roguelike-Deckbuilder für **Android und iOS** (Expo SDK 57, React Native 0.86,
 Expo Router). Hochformat, Mobile First, Sprache der Oberfläche: Deutsch.
@@ -20,10 +20,11 @@ src/
   state/    zustand-Store mit AsyncStorage-Persistenz, Meta-Fortschritt
   lib/      Plattform-Helfer (Haptik)
   ui/       Design-System: Theme-Tokens, Layout-Hooks, Komponenten
+  features/ Bildschirme, Auswahlmodelle, Interaktion und Darstellung
   app/      Expo-Router-Routen (nur Screens, keine Logik)
 ```
 
-Abhängigkeitsrichtung: `app → ui/state → engine ← data`. Die Engine importiert
+Abhängigkeitsrichtung: `app → features → ui/state → engine ← data`. Die Engine importiert
 nichts aus `data`; Inhalte werden als `ContentDB` übergeben (Tests nutzen
 eigene Fixtures).
 
@@ -63,16 +64,42 @@ eigene Fixtures).
 - Knotentypen: `fight` (normaler Gegner der Ära), `elite` (frühestens Etage 2),
   `rest` (frühestens Etage 2, mind. einer pro Akt), `dig` (Ausgrabung: 1 von 3 Karten
   gratis wählen), `boss`. Etage 0 besteht nur aus `fight`.
-- Start: 60/60 LP, Startdeck aus `STARTER_DECK`.
-- Belohnungen nach Kampf: 3 Kartenoptionen (überspringen erlaubt), ohne Starter-
-  und Duplikate innerhalb einer Auswahl. Seltenheiten: normal 60 % common / 33 %
-  uncommon / 7 % rare; Elite 40/45/15; Boss nur rare. Bevorzugt Karten der aktuellen
-  Ära (≥ 2 von 3, falls verfügbar). Elite +4 Max-LP, Boss +8 Max-LP und volle Heilung
-  beim Aktwechsel um 50 % der fehlenden LP.
-- Rast: 30 % Max-LP heilen (aufrunden) **oder** eine nicht verbesserte Karte verbessern.
+- Start mit 60/60 LP und zehn Karten. Das klassische Deck verwendet `STARTER_DECK`.
+  Die sieben Spezialdecks stehen in `expedition.ts`. Die erste Route ersetzt eine
+  Karte über `run/trail.ts`. Die Deckwahl ist nach dem ersten Schritt gesperrt.
+- Der reguläre Bosspool enthält zwei Gegner pro Epoche. `run/map.ts` wählt einen
+  davon beim Erzeugen der Karte. Geheimbosse bleiben separaten Wegen vorbehalten.
+- Kampfbelohnungen enthalten drei unterschiedliche Karten zur Wahl. Überspringen
+  ist möglich. Gewichte für häufig, ungewöhnlich und selten sind 60/33/7 im
+  normalen Kampf und 40/45/15 bei Eliten. Bosse bieten nur seltene Karten an.
+  Das klassische Deck bevorzugt die aktuelle Ära. Spezialdecks erhalten zwei
+  thematische Karten und eine neutrale. Die konkreten Ersatzregeln bei einer
+  kleinen Auswahl stehen in `run/rewards.ts`.
+- Eliten erhöhen die maximalen LP um 4, Bosse um 8. Beim Aktwechsel heilt die
+  Hälfte der fehlenden LP, aufgerundet. Bei Reliktangeboten bleibt die erste
+  Option sicher. `affinity.ts` wertet nur die erste Karte eines Zuges aus.
+- Eine Rast erlaubt Heilung um 30 % der Max-LP, eine Verbesserung oder eine
+  Fusion. `fusion.ts` definiert die Zutaten und Ergebnisse pro Deck. Eine Fusion
+  verbraucht 35 Bernstein und zwei unveränderte Karten. Sie hinterlässt eine
+  seltene Karte und setzt `run.fused` für den Rest der Expedition.
 - Fossilienfunde: jede Karte und jeder besiegte Gegner verweist auf einen
   `fossilId`. Neue Funde landen im Fossilienbuch (Meta, persistiert).
 - Niederlage → `defeat`, letzter Boss besiegt → `victory`.
+
+## Erweiterungen ab 3.2
+
+- `bosses.ts` liefert die Sonderregeln für Gegneransicht und Zugauflösung.
+  Der Schadensbonus wird vor dem Zurücksetzen des gegnerischen Blocks ermittelt.
+- `disasters.ts` verwendet für Elite- und reguläre Bossknoten den Routenseed,
+  den Akt und die Position. `disasterOutcome` liest in jedem dritten Zug die
+  Karten- und Energiewerte vor dem Gegnerzug. `resolveDisaster` wendet das
+  Ergebnis nach dem Öffnen des nächsten Zuges an, sofern der Kampf noch läuft.
+  Eine bereits gespeicherte Schlacht ohne Gefahr bleibt ohne Gefahr.
+- Normal hat keinen Stärkezuwachs durch den Modus. Bei `impact` steigt die
+  Stärke ab Zug 4 alle drei Züge. Bei zusätzlichem `extinction` gilt stattdessen
+  ein Abstand von zwei Zügen ab Zug 3. Die drei Sieglisten `deckWins`,
+  `impactWins` und `extinctionWins` ergeben zusammen die Meisterschaft in
+  `mastery.ts`. Ein Sieg auf der höchsten Stufe zählt nur für diese Stufe.
 
 ## Expeditionscodes und Archivwerkzeuge
 

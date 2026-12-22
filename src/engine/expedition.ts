@@ -37,13 +37,13 @@ export function fitsDeck(card: CardDef, id?: DeckId): boolean {
   return card.tags.includes(id === 'sea' ? 'marine' : id) && (id !== 'mammal' || card.era === 'eiszeit');
 }
 
-export function setDeck(db: ContentDB, run: RunState, id: DeckId, impact = !!run.impact): RunState {
+export function setDeck(db: ContentDB, run: RunState, id: DeckId, impact = !!run.impact, extinction = !!run.extinction): RunState {
   if (run.screen.type !== 'map' || run.wave || run.act !== 0 || run.currentNodeId !== null || run.visited.length ||
       !deckIds.includes(id) || run.deck.length !== db.starterDeck.length) return run;
   const ids = id === 'classic' ? db.starterDeck : DECKS[id].cards;
   if (ids.length !== run.deck.length) return run;
   if (ids.some(card => !db.cards[card])) return run;
-  return { ...run, deckId: id, impact, deck: run.deck.map((card, i) => ({ ...card, defId: ids[i]! })) };
+  return { ...run, deckId: id, impact, extinction: impact && extinction, deck: run.deck.map((card, i) => ({ ...card, defId: ids[i]! })) };
 }
 
 export const RELICS = {
@@ -148,7 +148,7 @@ export function relicEnergy(turn: number, r: readonly Relic[] = []) {
 }
 
 export function relicTurn(d: CombatState) {
-  if (d.impact && d.turn > 1 && (d.turn - 1) % 3 === 0) {
+  if (d.impact && d.turn > 1 && (d.turn - 1) % (d.extinction ? 2 : 3) === 0) {
     addStatus(d.enemy.statuses, 'strength', 1);
     d.events.push({ type: 'status', target: 'enemy', status: 'strength', amount: 1 });
   }

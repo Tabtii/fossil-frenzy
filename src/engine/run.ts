@@ -3,6 +3,8 @@ import { canContinue, departureHp, routeSeed, scaleWaveCombat, waveAct, type Pat
 import { callCompanion, maxBond } from './companions';
 import { validEvolution } from './evolution';
 import { drops, isNeutral, type Relic } from './expedition';
+import { disasterFor } from './disasters';
+import { fuse } from './fusion';
 import { canPlay, endTurn, playCard, startCombat } from './combat';
 import { trailCard } from './run/trail';
 import { addCard } from './sites';
@@ -157,7 +159,7 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string, acceptTr
         ? run.deck.map((c, i) => i === replace ? { ...c, defId: trail.card.id } : c)
         : run.deck;
       const combat = startCombat(db, {
-        impact: run.impact,
+        impact: run.impact, extinction: run.extinction,
         relics: run.relics,
         terrain: terrainFor(routeSeed(run), run.act, node),
         deck: [...deck],
@@ -166,6 +168,8 @@ export function enterNode(db: ContentDB, run: RunState, nodeId: string, acceptTr
         enemyId: node.enemyId,
         seed: deriveSeed(run.rngState, COMBAT_SALT),
       });
+      const disaster = disasterFor(routeSeed(run), run.act, node);
+      if (disaster) combat.disaster = disaster;
       if (trial) combat.trial = trial;
       if (run.wave) scaleWaveCombat(combat, run.wave, db.enemies[node.enemyId]!);
       return {
@@ -324,7 +328,7 @@ export function continueExpedition(db: ContentDB, run: RunState, path: Path): Ru
   const node: MapNode = { id, floor: BOSS_FLOOR, lane: BOSS_LANE, type: 'boss', enemyId: path, next: [] };
   const combat = startCombat(db, {
     enemyId: path, playerHp: hp, playerMaxHp: run.maxHp, deck: [...run.deck],
-    relics: run.relics, impact: run.impact, seed: deriveSeed(run.rngState, COMBAT_SALT),
+    relics: run.relics, impact: run.impact, extinction: run.extinction, seed: deriveSeed(run.rngState, COMBAT_SALT),
     terrain: path === 'frostfang' ? 'freeze' : 'ash',
   });
   return { ...base, secret: path, act: path === 'frostfang' ? 3 : 2, map: [node], currentNodeId: id,
@@ -379,6 +383,10 @@ export function chooseRest(db: ContentDB, run: RunState, choice: RestChoice): Ru
     stats: { ...run.stats, floorsCleared: run.stats.floorsCleared + 1 },
   };
 
+  if (choice.type === 'fusion') {
+    const next = fuse(db, run, choice.result);
+    return next === run ? run : { ...next, ...done };
+  }
   if (choice.type === 'heal') {
     const heal = Math.ceil((run.maxHp * REST_HEAL_PERCENT) / 100);
     return { ...run, ...done, hp: Math.min(run.maxHp, run.hp + heal) };

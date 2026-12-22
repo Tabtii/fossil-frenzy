@@ -25,7 +25,7 @@ const MAX_NAME_LENGTH = 18;
 /** Cards are rendered small on phones; their names must stay short. */
 const MAX_CARD_NAME_LENGTH = 16;
 const MAX_FACT_LENGTH = 130;
-const ENEMIES_PER_ERA: Record<EnemyTier, number> = { normal: 4, elite: 2, boss: 1 };
+const ENEMIES_PER_ERA: Record<EnemyTier, number> = { normal: 4, elite: 2, boss: 2 };
 const RARITY_PER_ERA: Record<Era, Record<Exclude<Rarity, 'starter'>, number>> = {
   trias: { common: 15, uncommon: 9, rare: 6 },
   jura: { common: 14, uncommon: 18, rare: 8 },
@@ -243,7 +243,7 @@ describe('per-era counts', () => {
     expect(counts).toEqual(RARITY_PER_ERA[era]);
   });
 
-  it.each(ERAS)('%s has 4 normal enemies, 2 elites and exactly 1 boss', (era) => {
+  it.each(ERAS)('%s has 4 normal enemies, 2 elites and two possible bosses', (era) => {
     for (const [tier, count] of Object.entries(ENEMIES_PER_ERA)) {
       expect({ era, tier, count: ENEMIES.filter((e) => !e.secret && e.era === era && e.tier === tier).length }).toEqual({
         era,

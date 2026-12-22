@@ -60,6 +60,19 @@ Haptik und das vom Betriebssystem maskierte App-Symbol zusätzlich auf einem
 echten Android-/iOS-Gerät prüfen. Den Startbildschirm in einer Preview- oder
 Produktions-App prüfen; Expo Go zeigt dafür sein eigenes Verhalten.
 
+## Regressionen für 3.2
+
+Notiere Version, Gerät, Bildschirmbreite, Expeditionscode, Startdeck, Modus und
+die gewählte Route. Nutze für Updates einen Testspielstand.
+
+| Fall | Ablauf und erwartetes Ergebnis |
+| --- | --- |
+| Update von 3.1 | Im Kampf pausieren, Daten behalten und mit gleicher Signatur aktualisieren. Hand, LP, Gegnerabsicht und Zugnummer vergleichen. Einen Zug spielen. Alte Animationen dürfen beim Laden nicht erneut starten. |
+| Naturgefahr | Einen Elite- oder Bossknoten öffnen. Die Vorschau muss zum Kampf passen. In Zug 3 die Bedingung ablesen und den Effekt erst beim nächsten Zug prüfen. In Zug 6 die andere Variante ausprobieren. |
+| Fossilfusion | Mit beiden Zutaten und 34 Bernstein die Vorschau öffnen. Beide Ergebnisse müssen gesperrt sein. Mit 35 Bernstein genau eine Karte erschaffen. Nach Neustart müssen eine Karte weniger, der Abzug und die Sperre für weitere Fusionen erhalten bleiben. |
+| Meisterschaft | Aussterben wählen und vor dem ersten Schritt zurück auf Normal wechseln. Im normalen Kampf darf in Zug 3 keine zusätzliche Modusstärke erscheinen. Im Modus Aussterben steigt sie in Zug 3 und 5. Ein wiederholter Sieg im selben Modus zählt nur einmal. |
+| Kleine Displays | Auf 320 dp mit großer Schrift die Deckwahl, das Fusionsfenster und einen Bosskampf mit Gefahr prüfen. Regeln, Schließen und Zugende müssen erreichbar sein. |
+
 ## Referenzen
 
 - [EAS-Einrichtung](https://docs.expo.dev/build/setup/)

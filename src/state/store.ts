@@ -2,6 +2,7 @@ import { trialFor } from '@/engine/trials';
 import { isSecret, routeSeed, waveAct } from '@/engine/endgame';
 import { companionIds, maxBond, recruit } from '@/engine/companions';
 import { validEvolution } from '@/engine/evolution';
+import { disasterFor } from '@/engine/disasters';
 import { deckIds, setDeck, validRelics } from '@/engine/expedition';
 import { services, visitSite } from '@/engine/sites';
 import { TERRAINS } from '@/engine/terrain';
@@ -174,6 +175,7 @@ function isCombat(value: unknown, db: ContentDB): value is CombatState {
     const field = value[key];
     if (field !== undefined && !TERRAINS.some((item) => item === field)) return false;
   }
+  if (value.extinction !== undefined && (typeof value.extinction !== 'boolean' || (value.extinction && !value.impact))) return false;
   if (value.impact !== undefined && typeof value.impact !== 'boolean') return false;
   if (value.relics !== undefined && !validRelics(value.relics)) return false;
   if (value.companionUsed !== undefined && typeof value.companionUsed !== 'boolean') return false;
@@ -304,9 +306,16 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
   if (currentNodeId !== null && !(typeof currentNodeId === 'string' && nodeIds.has(currentNodeId))) {
     return null;
   }
+  if (raw.extinction !== undefined && (typeof raw.extinction !== 'boolean' || (raw.extinction && raw.impact !== true))) return null;
+  if (raw.fused !== undefined && typeof raw.fused !== 'boolean') return null;
   if (!isScreen(screen, db, nodeIds)) return null;
   if (screen.type === 'reward' && screen.reward.relicChoices?.some(id => raw.relics && validRelics(raw.relics) && raw.relics.includes(id))) return null;
   if (screen.type === 'combat') {
+    if (!!screen.combat.extinction !== !!raw.extinction) return null;
+    if (screen.combat.disaster !== undefined) {
+      const node = map.find(n => n.id === screen.nodeId);
+      if (!node || secret || disasterFor(routeSeed({ seed, wave }), act, node) !== screen.combat.disaster) return null;
+    }
     if (screen.combat.trial !== undefined) {
       const node = map.find(n => n.id === screen.nodeId);
       if (!node || trialFor(routeSeed({ seed, wave }), act, node) !== screen.combat.trial) return null;
@@ -335,6 +344,8 @@ export function sanitizeRun(raw: unknown, db: ContentDB = CONTENT): RunState | n
     ...(isRecord(raw.egg) && typeof raw.egg.id === 'string' && hasContent(db.cards,raw.egg.id) &&
       isNatural(raw.egg.wins) && raw.egg.wins >= 1 && raw.egg.wins <= 3 ?
       {egg:{id:raw.egg.id,wins:raw.egg.wins}} : {}),
+    ...(raw.fused ? { fused: true } : {}),
+    ...(raw.extinction ? { extinction: true } : {}),
     ...(typeof raw.impact === 'boolean' ? { impact: raw.impact } : {}),
     ...(deckId ? { deckId } : {}),
     ...(raw.relics ? { relics: raw.relics } : {}),
@@ -535,7 +546,7 @@ export const useGameStore = create<GameStore>()(
         recruit: id => applyRun('recruit', run => recruit(run, id)),
         callCompanion: () => applyRun('callCompanion', runCallCompanion),
 
-        selectDeck: (id, impact) => applyRun('selectDeck', run => setDeck(CONTENT, run, id, impact)),
+        selectDeck: (id, impact, extinction) => applyRun('selectDeck', run => setDeck(CONTENT, run, id, impact, extinction)),
 
         enterNode: (nodeId, acceptTrial) =>
           applyRun(
@@ -596,7 +607,7 @@ export const useGameStore = create<GameStore>()(
                   found.add(next.secret ?? 'valley');
                   progress = { ...progress, endings: [...found] };
                 }
-                const key = next.impact ? 'impactWins' : 'deckWins';
+                const key = next.extinction ? 'extinctionWins' : next.impact ? 'impactWins' : 'deckWins';
                 progress = { ...progress, [key]: [...new Set([...(progress[key] ?? []), next.deckId ?? 'classic'])] };
               }
               if (!next.relics?.length) return progress;
@@ -613,7 +624,8 @@ export const useGameStore = create<GameStore>()(
             (meta) => (defId === null ? meta : discoverCard(meta, defId)),
           ),
 
-        chooseRest: (choice) => applyRun('chooseRest', (run) => engineChooseRest(CONTENT, run, choice)),
+        chooseRest: (choice) => applyRun('chooseRest', (run) => engineChooseRest(CONTENT, run, choice),
+          meta => choice.type === 'fusion' ? discoverCard(meta, choice.result) : meta),
 
         continueExpedition: path => applyRun('continueExpedition', run => continueExpedition(CONTENT, run, path),
           (meta, next, previous) => {

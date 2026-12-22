@@ -1,3 +1,5 @@
+import { mastery, modes } from '@/engine/mastery';
+import { useMeta } from '@/state/selectors';
 import { instanceDef } from '@/engine/evolution';
 import { affinityOf, polarity } from '@/engine/affinity';
 import type { CardInstance } from '@/engine/types';
@@ -8,28 +10,34 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { CONTENT } from '@/data';
 import { isRisk, DECKS, deckIds, RELICS, relicIds, type DeckId, type Relic } from '@/engine/expedition';
 import { AppText, BottomSheet, colors } from '@/ui';
-import { FieldMark } from '@/ui/components/FieldMark';
 import { FossilArtwork } from '@/ui/components/FossilArtwork';
 
 const relicArt = { ...original, ...extra, ...newRelics };
 
-export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins }: {
-  wins: DeckId[]; impact: boolean; toggle: () => void;
+export function DeckPicker({ visible, active, pick, reduce, difficulty, change, wins }: {
+  wins: DeckId[]; difficulty: number; change: (index: number) => void;
   visible: boolean; active: DeckId; pick: (id: DeckId) => void; reduce: boolean;
 }) {
+  const meta = useMeta();
+  const mode = modes[difficulty]!;
   return (
     <BottomSheet title="Wähle dein Startdeck" visible={visible} onClose={() => pick(active)} reducedMotion={reduce}>
-      <AppText tone="secondary">10 Startkarten · Spezialdecks bieten je zwei passende Karten und eine neutrale Karte an. Rudel ist neutral. Siege mit {wins.length} von {deckIds.length} Decks im Modus {impact ? 'Einschlag' : 'Normal'}.</AppText>
-      <Pressable accessibilityRole="switch" accessibilityState={{ checked: impact }} onPress={toggle}
-        testID="impact-mode" style={[styles.row, impact && styles.chosen]}>
-        <FieldMark name="boss" ink={impact ? colors.accent : colors.borderStrong} />
-        <View style={styles.text}>
-          <AppText variant="label" tone="accent">Einschlag · {impact ? 'An' : 'Aus'}</AppText>
-          <AppText variant="caption">Schwer · Gegner gewinnen in Zug 4, 7, 10 … je 1 Stärke.</AppText>
-        </View>
-      </Pressable>
+      <AppText variant="label" tone="accent">Schwierigkeit</AppText>
+      <View style={styles.modes}>
+        {modes.map((item, index) => (
+          <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: difficulty === index }}
+            testID={['normal-mode','impact-mode','extinction-mode'][index]} onPress={() => change(index)}
+            style={[styles.mode, difficulty === index && styles.chosen]}>
+            <AppText variant="caption" align="center" tone={difficulty === index ? 'accent' : 'secondary'}>{item.title}</AppText>
+          </Pressable>
+        ))}
+      </View>
+      <AppText variant="caption">{mode.hint}</AppText>
+      <AppText variant="caption" tone="secondary">{wins.length}/{deckIds.length} Decks mit Sieg auf {mode.title}. Gewinne mit einem Deck auf allen drei Stufen für seinen Meistertitel.</AppText>
+      <AppText variant="caption" tone="secondary">Spezialdecks bieten zwei passende Karten und eine neutrale Karte an. Rudel ist neutral.</AppText>
       {deckIds.map(id => {
         const d = DECKS[id];
+        const rank = mastery(meta, id);
         return (
           <Pressable key={id} onPress={() => pick(id)} accessibilityRole="button"
             accessibilityState={{ selected: active === id }} testID={`starter-${id}`}
@@ -37,6 +45,7 @@ export function DeckPicker({ visible, active, pick, reduce, impact, toggle, wins
             <View style={styles.portrait}><FossilArtwork fossilId={d.art} emoji="◆" /></View>
             <View style={styles.text}>
               <AppText variant="subheading" tone="accent">{d.name}{wins.includes(id) ? ' · ✓ Sieg' : ''}</AppText>
+              <AppText variant="caption" tone="accent">{rank.title ?? 'Meisterschaft · ' + rank.count + '/3'}</AppText>
               <AppText variant="caption">{d.hint}</AppText>
               {d.cards.length > 0 && <AppText variant="caption" tone="secondary">
                 {[...new Set<string>(d.cards)].map(key => {
@@ -98,6 +107,8 @@ export function RelicBook({ active, seen, visible, close, reduce }: {
   );
 }
 const styles = StyleSheet.create({
+  modes: { flexDirection: 'row', gap: 5 },
+  mode: { flex: 1, minHeight: 46, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12,
     backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.borderStrong },
   relic: { width: 52, height: 52, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong },

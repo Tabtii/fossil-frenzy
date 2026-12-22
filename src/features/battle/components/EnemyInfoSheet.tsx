@@ -1,3 +1,4 @@
+import { disasters, disasterRule, type Disaster } from '@/engine/disasters';
 import { bossTrait } from '@/engine/bosses';
 import type { Relic } from '@/engine/expedition';
 import { RelicRow } from '@/features/ExpeditionKit';
@@ -28,6 +29,8 @@ import { BATTLE_TEXT } from '../strings';
 import { FossilFacts } from './FossilFacts';
 
 export interface EnemyInfoSheetProps {
+  disaster?: Disaster;
+  extinction?: boolean;
   impact?: boolean;
   relics?: Relic[];
   region?: Terrain;
@@ -56,7 +59,7 @@ function Section({ title, children, accessibilityLabel }: { title: string; child
 
 /** Enemy details: stats, next move, statuses, move list and fossil facts. */
 export const EnemyInfoSheet = memo(function EnemyInfoSheet({
-  impact,
+  disaster, extinction, impact,
   relics,
   region,
   pending,
@@ -115,7 +118,11 @@ export const EnemyInfoSheet = memo(function EnemyInfoSheet({
             </Section>
           ) : null}
 
-          {impact && <AppText tone="accent">Einschlag · Ab Zug 4 gewinnt der Gegner alle drei Züge 1 Stärke.</AppText>}
+          {disaster && <Section title={disasters[disaster].name}>
+            <AppText>{disasters[disaster].task}. {disasterRule(disaster)}</AppText>
+          </Section>}
+          {extinction && <AppText tone="accent">Aussterben · Ab Zug 3 gewinnt der Gegner alle zwei Züge 1 Stärke.</AppText>}
+          {impact && !extinction && <AppText tone="accent">Einschlag · Ab Zug 4 gewinnt der Gegner alle drei Züge 1 Stärke.</AppText>}
           {trait && <Section title={trait.name}><AppText>{trait.rule}</AppText></Section>}
           {region ? (
             <Section title={regions[region].name}>

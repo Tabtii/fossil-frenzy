@@ -1,6 +1,10 @@
 import type { CardType, CombatState } from './types';
 
 const traits: Record<string, { name: string; rule: string }> = {
+  plateosaurus: { name: 'Trittschall', rule: 'Ohne Block verursacht jeder Treffer 2 Schaden mehr. Schon 1 Block verhindert diesen Bonus.' },
+  diplodocus: { name: 'Gegenwind', rule: 'Ab dem zweiten Angriff im selben Zug verursacht jeder Treffer des Bosses 3 Schaden mehr.' },
+  mosasaurus: { name: 'Tiefenjagd', rule: 'Bei mindestens 2 ungenutzten Energiepunkten verursacht jeder Treffer des Bosses 4 Schaden mehr.' },
+  megatherium: { name: 'Winterruhe', rule: 'Solange der Boss noch Block hat, verursacht jeder Treffer 4 Schaden mehr. Brich seinen Schutz.' },
   frostfang: { name: 'Lautjäger', rule: 'Ab der dritten gespielten Karte im selben Zug verursacht Frostzahn 3 Schaden mehr pro Treffer. Ein Begleiterruf zählt nicht als Karte.' },
   ember: { name: 'Hitzestau', rule: 'Wenn dir am Zugende keine Energie bleibt, verursacht Glutkamm 4 Schaden mehr pro Treffer.' },
   postosuchus: { name: 'Panzerhaut', rule: 'In ungeraden Zügen startet der Boss mit 5 zusätzlichen Punkten Block. Eine Verteidigung als erste Karte bricht diesen Schutz.' },
@@ -26,6 +30,10 @@ export function crackGuard(d: CombatState, type: CardType) {
 // Lock the displayed bonus at the end of the player turn, before bleed or a multi-hit attack.
 export function bossBonus(c: CombatState) {
   switch (c.enemy.defId) {
+    case 'plateosaurus': return c.player.block === 0 ? 2 : 0;
+    case 'diplodocus': return c.attacksPlayedThisTurn >= 2 ? 3 : 0;
+    case 'mosasaurus': return c.energy >= 2 ? 4 : 0;
+    case 'megatherium': return c.enemy.block > 0 ? 4 : 0;
     case 'frostfang': return c.cardsPlayedThisTurn >= 3 ? 3 : 0;
     case 'ember': return c.energy === 0 ? 4 : 0;
     case 'allosaurus': return c.attacksPlayedThisTurn === 0 ? 3 : 0;
@@ -37,6 +45,10 @@ export function bossBonus(c: CombatState) {
 export function bossHint(c: CombatState): string {
   const bonus = bossBonus(c);
   switch (c.enemy.defId) {
+    case 'plateosaurus': return bonus ? '+2 je Treffer · Block aufbauen' : 'Trittschall gedämpft';
+    case 'diplodocus': return bonus ? '+3 je Treffer · Gegenwind' : 'Höchstens 1 Angriff spielen';
+    case 'mosasaurus': return bonus ? '+4 je Treffer · Energie nutzen' : 'Tiefenjagd abgewehrt';
+    case 'megatherium': return bonus ? '+4 je Treffer · Block brechen' : 'Kein Schutz mehr';
     case 'frostfang': return bonus ? '+3 je Treffer · Lärm' : 'Leise bleiben · bis zu 2 Karten';
     case 'ember': return bonus ? '+4 je Treffer · Hitzestau' : '1 Energie übrig lassen';
     case 'postosuchus': return c.turn % 2 === 1 && !c.cardsPlayedThisTurn ? 'Verteidigung zuerst bricht 5 Block' : '5 Block in ungeraden Zügen';

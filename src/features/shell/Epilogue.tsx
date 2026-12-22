@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { CONTENT } from '@/data';
+import { mastery } from '@/engine/mastery';
 import { bossTrait } from '@/engine/bosses';
 import { canContinue, departureHp, endings, type Path, type Ending } from '@/engine/endgame';
 import type { RunState } from '@/engine/types';
@@ -43,7 +44,9 @@ export function Archive({ reduce }: { reduce: boolean }) {
 export function Epilogue({ run, reduce }: { run: RunState; reduce: boolean }) {
   const [pick, setPick] = useState<Path>();
   const { continueExpedition } = useGameActions();
-  const { bestWave = 0, endings: seen = [] } = useMeta();
+  const meta = useMeta();
+  const { bestWave = 0, endings: seen = [] } = meta;
+  const rank = mastery(meta, run.deckId ?? 'classic');
   const won = run.screen.type === 'victory';
   const ending: Ending = run.secret ?? 'valley';
   const next = (run.wave ?? 0) + 1;
@@ -64,6 +67,7 @@ export function Epilogue({ run, reduce }: { run: RunState; reduce: boolean }) {
       <Image source={{ uri: scenes[scene] }} style={styles.scene} accessible={false} />
       <AppText variant="overline" tone="accent">{won ? 'Sieg!' : 'Kampagnensieg gesichert'} · {seen.length}/3 Enden</AppText>
       <AppText variant="heading" accessibilityRole="header">{title}</AppText>
+      <AppText tone="accent">{rank.title ?? 'Deckmeisterschaft · ' + rank.count + '/3'}</AppText>
       <AppText tone="secondary">{message}</AppText>
     </View>
     {won && <>

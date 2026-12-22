@@ -210,6 +210,8 @@ export interface CombatState {
   companionUsed?: boolean;
   packDiscount?: number;
   riposte?: number;
+  disaster?: import('./disasters').Disaster;
+  extinction?: boolean;
   impact?: boolean;
   relics?: Relic[];
   clawUsed?: boolean;
@@ -309,6 +311,8 @@ export interface RunState {
   amber?: number;
   bought?: import('./sites').Service[];
   egg?: import('./sites').Egg;
+  fused?: boolean;
+  extinction?: boolean;
   impact?: boolean;
   relics?: Relic[];
   deckId?: DeckId;
@@ -329,7 +333,7 @@ export interface RunState {
   newFossils?: string[];
 }
 
-export type RestChoice = { type: 'heal' } | { type: 'upgrade'; uid: string; evolution?: Evolution };
+export type RestChoice = { type: 'fusion'; result: string } | { type: 'heal' } | { type: 'upgrade'; uid: string; evolution?: Evolution };
 
 // ---------------------------------------------------------------------------
 // Meta progression (persisted across runs)
@@ -351,6 +355,7 @@ export interface MetaState {
   endings?: import('./endgame').Ending[];
   deckWins?: DeckId[];
   impactWins?: DeckId[];
+  extinctionWins?: DeckId[];
   relicsSeen?: Relic[];
   fossils: Record<string, FossilRecord>;
   /** Card def ids the player has ever owned. */

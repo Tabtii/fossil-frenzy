@@ -1,3 +1,4 @@
+import { disasterOutcome, resolveDisaster } from './disasters';
 import { bossBonus, bossGuard, crackGuard } from './bosses';
 import { instanceDef } from './evolution';
 import { relicTurn, relicCard, type Relic } from './expedition';
@@ -28,6 +29,7 @@ export { BASE_ENERGY, CARDS_PER_TURN, HAND_LIMIT } from './combat/draft';
 export { computeHitDamage } from './combat/damage';
 
 export interface StartCombatInput {
+  extinction?: boolean;
   impact?: boolean;
   relics?: Relic[];
   terrain?: Terrain;
@@ -86,6 +88,7 @@ export function startCombat(db: ContentDB, input: StartCombatInput): CombatState
     else state.terrain = input.terrain;
   }
   if (input.impact) state.impact = true;
+  if (input.impact && input.extinction) state.extinction = true;
   if (input.relics?.length) state.relics = [...input.relics];
   openTurn(state);
   bossGuard(state);
@@ -161,6 +164,7 @@ export function endTurn(db: ContentDB, state: CombatState): CombatState {
   decrementStatus(d.player.statuses, 'weak');
   decrementStatus(d.player.statuses, 'vulnerable');
 
+  const outcome = disasterOutcome(d);
   // 2. Enemy turn.
   runEnemyTurn(db, d);
   delete d.packDiscount;
@@ -183,6 +187,7 @@ export function endTurn(db: ContentDB, state: CombatState): CombatState {
   openTurn(d);
   bossGuard(d);
   relicTurn(d);
+  resolveDisaster(d, outcome);
   d.cardsPlayedThisTurn = 0;
   d.attacksPlayedThisTurn = 0;
   return d;

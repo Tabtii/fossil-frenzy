@@ -1,6 +1,6 @@
 import type { EnemyDef } from '@/engine/types';
 
-// Enemies per era: 4 normal, 2 elite, 1 boss. HP and damage follow the
+// Enemies per era: 4 normal, 2 elite, 2 bosses. HP and damage follow the
 // "Balance-Ziele" in docs/ARCHITECTURE.md and rise act by act:
 //
 //   Akt   normal LP   elite LP   boss LP    normal Schaden/Zug
@@ -801,4 +801,47 @@ const GUARDIANS: EnemyDef[] = [
   },
 ];
 
-export const ENEMIES: EnemyDef[] = [...TRIAS_ENEMIES, ...JURA_ENEMIES, ...KREIDE_ENEMIES, ...EISZEIT_ENEMIES, ...GUARDIANS];
+const RIVALS: EnemyDef[] = [
+  {
+    id: 'plateosaurus', name: 'Felstrampler', emoji: '🦕', era: 'trias', tier: 'boss',
+    fossilId: 'plateosaurus', hp: [94, 103], pattern: { type: 'cycle' },
+    moves: [
+      { id: 'step', name: 'Trittschlag', effects: [{ type: 'attack', amount: 10 }] },
+      { id: 'rear', name: 'Aufbäumen', effects: [{ type: 'block', amount: 6 }, { type: 'status', status: 'strength', target: 'self', amount: 1 }] },
+      { id: 'crash', name: 'Felssturz', effects: [{ type: 'attack', amount: 14 }] },
+      { id: 'echo', name: 'Nachbeben', effects: [{ type: 'attack', amount: 5, hits: 2 }] },
+    ],
+  },
+  {
+    id: 'diplodocus', name: 'Donnerschweif', emoji: '🦕', era: 'jura', tier: 'boss',
+    fossilId: 'diplodocus', hp: [132, 142], pattern: { type: 'cycle' },
+    moves: [
+      { id: 'tail', name: 'Peitschenschlag', effects: [{ type: 'attack', amount: 6, hits: 2 }] },
+      { id: 'dust', name: 'Staubwolke', effects: [{ type: 'status', status: 'weak', target: 'player', amount: 1 }, { type: 'block', amount: 9 }] },
+      { id: 'roll', name: 'Donnerlauf', effects: [{ type: 'attack', amount: 18 }] },
+      { id: 'sweep', name: 'Rundumschlag', effects: [{ type: 'attack', amount: 11 }, { type: 'status', status: 'strength', target: 'self', amount: 1 }] },
+    ],
+  },
+  {
+    id: 'mosasaurus', name: 'Riffschrecken', emoji: '🌊', era: 'kreide', tier: 'boss',
+    fossilId: 'mosasaurus', hp: [171, 183], pattern: { type: 'cycle' },
+    moves: [
+      { id: 'dive', name: 'Abtauchen', effects: [{ type: 'block', amount: 9 }, { type: 'status', status: 'vulnerable', target: 'player', amount: 2 }] },
+      { id: 'breach', name: 'Durchbruch', effects: [{ type: 'attack', amount: 16 }] },
+      { id: 'spin', name: 'Todesrolle', effects: [{ type: 'attack', amount: 7, hits: 2 }] },
+      { id: 'bite', name: 'Riffbiss', effects: [{ type: 'attack', amount: 13 }, { type: 'status', status: 'bleed', target: 'player', amount: 2 }] },
+    ],
+  },
+  {
+    id: 'megatherium', name: 'Gletscherklaue', emoji: '🦥', era: 'eiszeit', tier: 'boss',
+    fossilId: 'megatherium', hp: [202, 216], pattern: { type: 'cycle' },
+    moves: [
+      { id: 'rake', name: 'Eiskrallen', effects: [{ type: 'attack', amount: 8, hits: 2 }] },
+      { id: 'dig', name: 'Eiswall', effects: [{ type: 'block', amount: 13 }, { type: 'status', status: 'strength', target: 'self', amount: 2 }] },
+      { id: 'slam', name: 'Gletscherschlag', effects: [{ type: 'attack', amount: 23 }] },
+      { id: 'chill', name: 'Kältegriff', effects: [{ type: 'attack', amount: 15 }, { type: 'status', status: 'weak', target: 'player', amount: 1 }] },
+    ],
+  },
+];
+
+export const ENEMIES: EnemyDef[] = [...TRIAS_ENEMIES, ...JURA_ENEMIES, ...KREIDE_ENEMIES, ...EISZEIT_ENEMIES, ...RIVALS, ...GUARDIANS];

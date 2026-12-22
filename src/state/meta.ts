@@ -157,6 +157,7 @@ export function sanitizeMeta(raw: unknown): MetaState {
     ...(raw.bestWave ? { bestWave: count(raw.bestWave) } : {}),
     ...(Array.isArray(raw.endings) ? { endings: endings.filter(id => (raw.endings as unknown[]).includes(id)) } : {}),
     ...(raw.deckWins ? { deckWins: wins(raw.deckWins) } : {}),
+    ...(raw.extinctionWins ? { extinctionWins: wins(raw.extinctionWins) } : {}),
     ...(raw.impactWins ? { impactWins: wins(raw.impactWins) } : {}),
     ...(Array.isArray(raw.relicsSeen) ? { relicsSeen: [...new Set(raw.relicsSeen.filter(isRelic))] } : {}),
     fossils: sanitizeFossils(raw.fossils),

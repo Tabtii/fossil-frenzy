@@ -1,5 +1,6 @@
 import { payout, stake, trialFor, trials } from '@/engine/trials';
 import { waveBonus } from '@/engine/endgame';
+import { disasterFor, disasters, disasterRule } from '@/engine/disasters';
 import { bossTrait } from '@/engine/bosses';
 import type { DeckId } from '@/engine/expedition';
 import { FieldMark } from '@/ui/components/FieldMark';
@@ -42,6 +43,7 @@ export const NodeSheet = memo(function NodeSheet({ amber = 0, wave, deckId, seed
   const info = shown ? nodeSheetInfo(CONTENT, shown.node, shown.state, wave) : null;
   const site = shown && siteFor(seed,act,shown.node);
   const trait = bossTrait(shown?.node.enemyId);
+  const event = shown && disasterFor(seed, act, shown.node);
   const terrain = shown && terrainFor(seed, act, shown.node);
   const enemy = shown?.node.enemyId && CONTENT.enemies[shown.node.enemyId];
   const bonus = wave && enemy ? waveBonus(wave, enemy) : null;
@@ -129,6 +131,10 @@ export const NodeSheet = memo(function NodeSheet({ amber = 0, wave, deckId, seed
           {site && <View style={styles.enemyText}>
             <AppText tone="accent" variant="bodyStrong">Danach · {sites[site][0]}</AppText>
             <AppText variant="caption">{sites[site][2]}</AppText>
+          </View>}
+          {event && <View style={styles.enemyText} testID="node-disaster">
+            <AppText variant="bodyStrong" tone="accent">{disasters[event].name} · {disasters[event].task}</AppText>
+            <AppText>{disasterRule(event)}</AppText>
           </View>}
           {terrain && hazard(terrain) && <AppText color={colors.danger}>Naturgefahr · +6 Bernstein bei Sieg</AppText>}
           {terrain ? (

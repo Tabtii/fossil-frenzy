@@ -170,3 +170,14 @@ it('charges a voluntary trial only when confirming the fight', async () => {
   expect(run().amber).toBe(6);
   expect(run().screen).toMatchObject({ type: 'combat', combat: { trial: expect.any(String) } });
 });
+
+it('sets extinction only for the chosen expedition', async () => {
+  const r = render(<MapRoute />);
+  await press(r.root, 'extinction-mode');
+  await press(r.root, 'starter-sea');
+  expect(run()).toMatchObject({ impact:true, extinction:true });
+  await press(r.root, 'change-deck');
+  await press(r.root, 'normal-mode');
+  await press(r.root, 'starter-sea');
+  expect(run()).toMatchObject({ impact:false, extinction:false });
+});

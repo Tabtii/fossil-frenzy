@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 
+import { disasterHint } from '@/engine/disasters';
 import { bossHint, bossTrait } from '@/engine/bosses';
 import { regions, terrainHint } from '@/features/terrain';
 import { CONTENT } from '@/data';
@@ -130,6 +131,8 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
   const chapter = useGameStore(state => state.run?.wave ? 'Welle ' + state.run.wave : state.run?.secret ? 'Finale' : undefined);
   const initialHp = useGameStore(state => state.run?.hp ?? 0);
   const pet = useGameStore(state => state.run?.companion);
+  const interval = combat.extinction ? 2 : 3;
+  const nextStrength = 1 + interval * (1 + Math.floor((combat.turn - 1) / interval));
   const region = combat.terrain ?? combat.pendingTerrain;
   const trait = bossTrait(combat.enemy.defId);
 
@@ -253,10 +256,15 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
                 accessibilityLabel={`${regions[region].name}. ${effect || terrainHint(combat)}. Regeln anzeigen`}
                 hitSlop={{bottom: 8}} style={styles.terrain} testID="combat-terrain">
                 <AppText variant="label" tone="accent">{regions[region].name}</AppText>
-                <AppText variant="caption" style={styles.hint}>{combat.impact ? `+1 Stärke in Zug ${4 + 3 * Math.floor((combat.turn - 1) / 3)} · ` : ''}{effect || terrainHint(combat)}</AppText>
+                <AppText variant="caption" style={styles.hint}>{combat.impact ? `+1 Stärke in Zug ${nextStrength} · ` : ''}{effect || terrainHint(combat)}</AppText>
                 <AppText variant="subheading" tone="accent">›</AppText>
               </Pressable>
             ) : null}
+            {combat.disaster && <Pressable onPress={openEnemySheet} accessibilityRole="button" testID="disaster"
+              style={styles.terrain} disabled={locked}>
+              <AppText variant="caption" tone="accent" style={styles.hint}>{disasterHint(combat)}</AppText>
+              <AppText tone="accent">›</AppText>
+            </Pressable>}
             {trait && (
               <Pressable onPress={openEnemySheet} disabled={locked} accessibilityRole="button"
                 testID="boss-rule" style={styles.terrain}>
@@ -367,6 +375,8 @@ const CombatView = memo(function CombatView({ combat, frozen }: { combat: Combat
 
       <BattlePauseSheet visible={pauseOpen && outcome === null} act={act} floor={node?.floor ?? null} onClose={closePause} onLeave={leavePausedRun} reducedMotion={settings.reducedMotion} />
       <EnemyInfoSheet
+        disaster={combat.disaster}
+        extinction={combat.extinction}
         impact={combat.impact}
         relics={combat.relics}
         region={region}

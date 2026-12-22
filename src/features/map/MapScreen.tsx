@@ -34,7 +34,7 @@ const NO_VISITED: readonly string[] = [];
 export function MapScreen() {
   const run = useRun();
   const settings = useSettings();
-  const { fossils, relicsSeen = [], deckWins = [], impactWins = [] } = useMeta();
+  const { fossils, relicsSeen = [], deckWins = [], impactWins = [], extinctionWins = [] } = useMeta();
   const available = useAvailableNodes();
   const { enterNode, selectDeck } = useGameActions();
   const leaveRun = useLeaveRun();
@@ -43,7 +43,7 @@ export function MapScreen() {
   const guard = usePressGuard();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hard, setHard] = useState<boolean | undefined>();
+  const [mode, setMode] = useState<number>();
   const [choosing, setChoosing] = useState(false);
   const [visit, setVisit] = useState(false);
   const [book, setBook] = useState(false);
@@ -116,7 +116,7 @@ export function MapScreen() {
   const start = !run.wave && act === 0 && !run.visited.length && run.screen.type === 'map';
   const selectedNode = selectedId !== null ? (nodes.find((node) => node.id === selectedId) ?? null) : null;
   const selectedState = selectedNode ? nodeState(mapState, selectedNode.id) : 'unreachable';
-  const impact = hard ?? !!run.impact;
+  const difficulty = mode ?? (run.extinction ? 2 : run.impact ? 1 : 0);
   const hint = start
     ? 'Dein erster Weg bestimmt eine Karte im Startdeck.'
     : available.length > 0 ? 'Wähle eine goldene Wegmarke.' : 'Gleich geht es weiter …';
@@ -156,7 +156,7 @@ export function MapScreen() {
             </Pressable>
           </View>
           <AppText variant="caption" tone="secondary" align="center" accessibilityLiveRegion="polite">
-            {run.egg ? `Ei · ${run.egg.wins === 1 ? '1 Sieg' : run.egg.wins+' Siege'} bis zum Schlüpfen · ` : run.impact ? 'Einschlag · ' : ''}
+            {run.egg ? `Ei · ${run.egg.wins === 1 ? '1 Sieg' : run.egg.wins+' Siege'} bis zum Schlüpfen · ` : run.extinction ? 'Aussterben · ' : run.impact ? 'Einschlag · ' : ''}
             {site && !run.bought?.length ? 'Besuche den Fundort vor dem Weiterziehen.' : hint}
           </AppText>
           <MapLegend />
@@ -188,8 +188,8 @@ export function MapScreen() {
       </ScrollView>
 
       <DeckPicker visible={start && (choosing || !run.deckId)} active={run.deckId ?? 'classic'} reduce={reduceMotion}
-        wins={impact ? impactWins : deckWins} impact={impact} toggle={() => setHard(!impact)}
-        pick={id => { selectDeck(id, impact); setHard(undefined); setChoosing(false); }} />
+        wins={difficulty === 2 ? extinctionWins : difficulty === 1 ? impactWins : deckWins} difficulty={difficulty} change={setMode}
+        pick={id => { selectDeck(id, difficulty > 0, difficulty === 2); setMode(undefined); setChoosing(false); }} />
       {visit && site && <SiteSheet run={run} close={()=>setVisit(false)} reduced={reduceMotion}/>}
       <RelicBook active={run.relics ?? []} seen={relicsSeen} visible={book} reduce={reduceMotion} close={() => setBook(false)} />
       <NodeSheet

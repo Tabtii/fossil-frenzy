@@ -21,7 +21,7 @@ describe('after the Ice Age', () => {
   it('reserves secret enemies for optional encounters and gates the second trail', () => {
     for (const era of ERAS) {
       const pool = enemyPool(db, era, 'boss');
-      expect(pool).toHaveLength(1);
+      expect(pool).toHaveLength(2);
       expect(pool.some(e => e.secret)).toBe(false);
     }
     const early = createRun(db, 3);

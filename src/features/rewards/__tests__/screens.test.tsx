@@ -312,3 +312,15 @@ it('chooses the alternate path for a single copy and restores it from a save', a
   expect(run.deck.filter(c => c.evolution === 'instinct')).toHaveLength(1);
   expect(sanitizeRun(JSON.parse(JSON.stringify(run)))?.deck).toEqual(run.deck);
 });
+
+it('previews both fusion results and confirms the selected card at camp', async () => {
+  setRun({ type: 'rest', nodeId: firstNode.id }, { amber: 41 });
+  const r = render(<RestRoute />);
+  await press(r.root, 'rest-fusion');
+  expect(textOf(r.root)).toContain('Rudelfalle');
+  expect(textOf(r.root)).toContain('Kesseljagd');
+  await press(r.root, 'fuse-ambush');
+  expect(currentRun()).toMatchObject({ amber: 6, fused: true, screen: {type:'map'} });
+  expect(currentRun().deck).toHaveLength(9);
+  expect(useGameStore.getState().meta.cardsSeen).toContain('ambush');
+});
